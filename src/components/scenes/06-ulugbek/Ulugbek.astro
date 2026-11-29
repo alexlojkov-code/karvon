@@ -1,0 +1,172 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import type { Lang } from '../../../data/facts';
+import { t } from '../../../i18n/utils';
+import ChapterHead from '../../ui/ChapterHead.astro';
+import FactCard from '../../ui/FactCard.astro';
+import Prose from '../../ui/Prose.astro';
+
+interface Props {
+  entry: CollectionEntry<'chapters'>;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const { Content } = await render(entry);
+// Дуга секстанта: четверть окружности с делениями каждые 5°
+const R = 300;
+const cx = 40;
+const cy = 360;
+const ticks = Array.from({ length: 19 }, (_, i) => {
+  const a = (Math.PI / 2) * (i / 18);
+  const r2 = i % 3 === 0 ? R - 22 : R - 11;
+  return `M${(cx + R * Math.sin(a)).toFixed(1)} ${(cy - R * Math.cos(a)).toFixed(1)}L${(cx + r2 * Math.sin(a)).toFixed(1)} ${(cy - r2 * Math.cos(a)).toFixed(1)}`;
+}).join('');
+---
+
+<section id="ulugbek" class="ulugbek" data-scene="ulugbek" aria-labelledby="ulugbek-title">
+  <div class="intro">
+    <ChapterHead lang={lang} id="ulugbek" order={entry.data.order} title={entry.data.title} />
+    <Prose>
+      <Content />
+    </Prose>
+  </div>
+  <div class="stage" data-stage>
+    <figure class="sky">
+      <canvas class="stars" aria-hidden="true" data-stars></canvas>
+      <svg class="sextant" viewBox="0 0 380 380" aria-hidden="true" focusable="false">
+        <path class="arc" d={`M${cx} ${cy - R}A${R} ${R} 0 0 1 ${cx + R} ${cy}`} data-arc />
+        <path class="ticks" d={ticks} data-ticks />
+        <line class="visor" x1={cx} y1={cy} x2={cx} y2={cy - R - 10} data-visor />
+        <circle cx={cx} cy={cy} r="5" class="pivot" />
+      </svg>
+      <div class="readout">
+        <p class="count tabular" aria-hidden="true">
+          <span data-star-count>1018</span>
+        </p>
+        <p class="count-label">{t(lang, 'ulugbek.counter')}</p>
+      </div>
+      <figcaption>
+        <span class="visually-hidden">{entry.data.alt} </span>
+        {t(lang, 'ulugbek.disclaimer')}
+      </figcaption>
+    </figure>
+  </div>
+  <div class="facts">
+    {entry.data.facts.map((f) => (
+      <FactCard lang={lang} id={f} />
+    ))}
+  </div>
+</section>
+
+<style>
+  .ulugbek {
+    position: relative;
+    z-index: var(--z-scene);
+    padding: var(--space-l) 0;
+  }
+  .intro {
+    padding: 0 var(--gutter) var(--space-m);
+  }
+  .stage {
+    padding: 0 var(--gutter);
+  }
+  .sky {
+    position: relative;
+    margin: 0;
+    height: clamp(22rem, 70svh, 46rem);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(ellipse at 70% 30%, color-mix(in oklab, var(--c-lapis) 45%, transparent), transparent 60%),
+      var(--c-night-deep);
+    overflow: hidden;
+  }
+  .stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Без JS — статичное звёздное небо из CSS-точек */
+  :global(html:not(.js)) .sky {
+    background-image:
+      radial-gradient(1px 1px at 12% 20%, var(--fg), transparent),
+      radial-gradient(1px 1px at 33% 65%, var(--fg), transparent),
+      radial-gradient(1.5px 1.5px at 58% 28%, var(--fg), transparent),
+      radial-gradient(1px 1px at 76% 74%, var(--fg), transparent),
+      radial-gradient(1.5px 1.5px at 88% 14%, var(--fg), transparent), var(--c-night-deep);
+  }
+  .sextant {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 92%;
+    width: auto;
+    overflow: visible;
+  }
+  .arc {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+  }
+  .ticks {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .visor {
+    stroke: var(--fg);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 5;
+    vector-effect: non-scaling-stroke;
+  }
+  .pivot {
+    fill: var(--accent);
+  }
+  .readout {
+    position: absolute;
+    right: var(--space-m);
+    bottom: var(--space-m);
+    text-align: right;
+  }
+  .count {
+    font: 800 clamp(4.5rem, 9vw, 9rem) / 0.85 var(--font-display);
+    color: var(--accent);
+    max-width: none;
+  }
+  .count-label {
+    font: 300 var(--fs-h3) / 1.1 var(--font-display);
+    text-transform: uppercase;
+  }
+  figcaption {
+    position: absolute;
+    left: var(--space-s);
+    top: var(--space-s);
+    font-size: var(--fs-micro);
+    color: var(--muted);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: var(--space-m) var(--gutter) 0;
+  }
+  .ulugbek[data-motion='pin'] .stage {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding-top: calc(var(--header-h) + var(--space-s));
+  }
+  @media (max-width: 899px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 767px) {
+    .sextant {
+      height: 60%;
+    }
+  }
+</style>

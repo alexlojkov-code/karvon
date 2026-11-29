@@ -1,0 +1,119 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { FACTS, type Lang } from '../../../data/facts';
+import ChapterHead from '../../ui/ChapterHead.astro';
+import FactCard from '../../ui/FactCard.astro';
+import Prose from '../../ui/Prose.astro';
+import Building from './Building.astro';
+
+interface Props {
+  entry: CollectionEntry<'chapters'>;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const { Content } = await render(entry);
+const years = (id: 'bibi-khanym' | 'gur-emir') => FACTS[id].value.en.split('–').map(Number) as [number, number];
+const [bibiFrom, bibiTo] = years('bibi-khanym');
+const [gurFrom, gurTo] = years('gur-emir');
+---
+
+<section id="timur" class="timur" data-scene="timur" aria-labelledby="timur-title">
+  <div class="intro">
+    <ChapterHead lang={lang} id="timur" order={entry.data.order} title={entry.data.title} />
+    <Prose>
+      <Content />
+    </Prose>
+  </div>
+  <div class="stage" data-stage>
+    <figure class="pair">
+      <div class="item" data-item>
+        <Building kind="bibi" label={entry.data.labels.bibi ?? ''} />
+        <p class="date tabular" aria-hidden="true" data-count data-from={bibiFrom} data-to={bibiTo}>
+          {`${bibiFrom}–${bibiTo}`}
+        </p>
+        <p class="name">{entry.data.labels.bibi}</p>
+      </div>
+      <div class="item" data-item>
+        <Building kind="gur" label={entry.data.labels.gurEmir ?? ''} />
+        <p class="date tabular" aria-hidden="true" data-count data-from={gurFrom} data-to={gurTo}>
+          {`${gurFrom}–${gurTo}`}
+        </p>
+        <p class="name">{entry.data.labels.gurEmir}</p>
+      </div>
+      <figcaption class="visually-hidden">{entry.data.alt}</figcaption>
+    </figure>
+  </div>
+  <div class="facts">
+    {entry.data.facts.map((f) => (
+      <FactCard lang={lang} id={f} />
+    ))}
+  </div>
+</section>
+
+<style>
+  .timur {
+    position: relative;
+    z-index: var(--z-scene);
+    padding: var(--space-l) 0;
+  }
+  .intro {
+    padding: 0 var(--gutter) var(--space-m);
+  }
+  .stage {
+    display: grid;
+    align-content: center;
+    padding: var(--space-m) var(--gutter);
+  }
+  .pair {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-l);
+    max-width: 82rem;
+    width: 100%;
+    justify-self: center;
+  }
+  .item {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+    text-align: center;
+  }
+  .item :global(.building) {
+    max-height: calc(100svh - var(--header-h) - 12rem);
+    width: auto;
+    max-width: 100%;
+  }
+  .date {
+    font: 800 var(--fs-value) / 1 var(--font-display);
+    color: var(--accent);
+  }
+  .name {
+    font: 300 var(--fs-h3) / 1.1 var(--font-display);
+    text-transform: uppercase;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 22rem));
+    gap: var(--space-m);
+    padding: var(--space-m) var(--gutter) 0;
+  }
+  .timur[data-motion='pin'] .stage {
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + var(--space-s));
+  }
+  @media (max-width: 767px) {
+    .pair {
+      grid-template-columns: 1fr;
+      gap: var(--space-l);
+    }
+    .item :global(.building) {
+      max-height: none;
+      width: 100%;
+    }
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

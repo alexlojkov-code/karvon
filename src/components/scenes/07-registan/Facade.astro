@@ -1,0 +1,120 @@
+---
+/**
+ * Стилизованный фасад медресе. Силуэт задан один раз в <defs> и используется дважды:
+ * как дневной фасад и как ночная тонировка поверх него. Окна худжр — отдельный слой.
+ */
+interface Props {
+  kind: 'ulugbek' | 'tilyakori' | 'sherdor';
+  label: string;
+}
+const { kind, label } = Astro.props;
+const id = `facade-${kind}`;
+const arch = (x: number, y: number, w: number, h: number) =>
+  `M${x} ${y + h}V${y + w * 0.55}Q${x} ${y} ${x + w / 2} ${y - w * 0.12}Q${x + w} ${y} ${x + w} ${y + w * 0.55}V${y + h}Z`;
+const niches = (xs: number[], ys: number[], w: number, h: number) =>
+  xs.flatMap((x) => ys.map((y) => arch(x, y, w, h))).join('');
+const vb = kind === 'tilyakori' ? '0 0 520 420' : '0 0 400 420';
+---
+
+<svg class:list={['facade', `facade--${kind}`]} viewBox={vb} role="img" aria-label={label}>
+  <defs>
+    <g id={id}>
+      {kind === 'ulugbek' && (
+        <>
+          <rect x="40" y="190" width="320" height="220" />
+          <rect x="110" y="80" width="180" height="330" />
+          <path d="M16 410V44H44V410ZM356 410V44H384V410Z" />
+        </>
+      )}
+      {kind === 'sherdor' && (
+        <>
+          <rect x="40" y="190" width="320" height="220" />
+          <rect x="110" y="80" width="180" height="330" />
+          <path d="M22 410V96H48V410ZM352 410V96H378V410Z" />
+          <path d="M42 190V140H98V190ZM302 190V140H358V190Z" />
+          <path d="M36 140C34 100 52 76 70 68C88 76 106 100 104 140ZM296 140C294 100 312 76 330 68C348 76 366 100 364 140Z" />
+        </>
+      )}
+      {kind === 'tilyakori' && (
+        <>
+          <rect x="20" y="200" width="480" height="210" />
+          <rect x="190" y="120" width="140" height="290" />
+          <path d="M80 200V150H180V200Z" />
+          <path d="M72 150C70 98 98 66 130 56C162 66 190 98 188 150Z" />
+          <path d="M14 410V176H38V410ZM482 410V176H506V410Z" />
+        </>
+      )}
+    </g>
+  </defs>
+
+  <use href={`#${id}`} class="body" />
+  <g class="lines">
+    {kind !== 'tilyakori' ? (
+      <>
+        <path d="M122 410V92H278V410" />
+        <path d={arch(140, 150, 120, 260)} />
+        <path d={niches([58, 300], [230, 320], 42, 60)} />
+        {kind === 'sherdor' && <path d="M70 68V52M330 68V52" />}
+      </>
+    ) : (
+      <>
+        <path d="M202 410V132H318V410" />
+        <path d={arch(220, 190, 80, 220)} />
+        <path d={niches([40, 92, 144, 352, 404, 456], [226, 318], 28, 62)} />
+        <path d="M130 56V40" />
+      </>
+    )}
+  </g>
+  <g class="glaze">
+    {kind === 'ulugbek' && <path d="M110 80H290V92H110ZM16 120H44V132H16ZM356 120H384V132H356Z" />}
+    {kind === 'sherdor' && (
+      <>
+        <path d="M36 140C34 100 52 76 70 68C88 76 106 100 104 140ZM296 140C294 100 312 76 330 68C348 76 366 100 364 140Z" />
+        <circle cx="200" cy="130" r="16" class="sun" />
+      </>
+    )}
+    {kind === 'tilyakori' && <path d="M72 150C70 98 98 66 130 56C162 66 190 98 188 150Z" />}
+  </g>
+  <use href={`#${id}`} class="tint" data-tint />
+  <g class="windows" data-windows>
+    {kind !== 'tilyakori' ? (
+      <path d={`${niches([64, 306], [250, 340], 30, 40)}M180 370H220V410H180Z`} />
+    ) : (
+      <path d={`${niches([45, 97, 149, 357, 409, 461], [244, 336], 18, 44)}M248 360H272V410H248Z`} />
+    )}
+  </g>
+</svg>
+
+<style>
+  .facade {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .body {
+    fill: #cdb98f;
+  }
+  .lines {
+    fill: none;
+    stroke: #6b5636;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .lines :global(path) {
+    vector-effect: non-scaling-stroke;
+  }
+  .glaze {
+    fill: var(--c-turquoise);
+  }
+  .sun {
+    fill: var(--c-gold);
+  }
+  .tint {
+    fill: var(--c-night-deep);
+    opacity: 0;
+  }
+  .windows {
+    fill: var(--c-gold-hi);
+    opacity: 0;
+  }
+</style>

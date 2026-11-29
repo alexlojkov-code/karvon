@@ -1,0 +1,276 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import type { Lang } from '../../../data/facts';
+import { CITIES } from '../../../data/cities';
+import { buildMap } from '../../../lib/map';
+import { t } from '../../../i18n/utils';
+import ChapterHead from '../../ui/ChapterHead.astro';
+import Prose from '../../ui/Prose.astro';
+
+interface Props {
+  entry: CollectionEntry<'chapters'>;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const { Content } = await render(entry);
+const map = buildMap({ width: 1600, height: 690 });
+const name = (id: string) => CITIES.find((c) => c.id === id)?.name[lang] ?? id;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+---
+
+<section id="road" class="road" data-scene="road" aria-labelledby="road-title">
+  <div class="intro">
+    <ChapterHead lang={lang} id="road" order={entry.data.order} title={entry.data.title} />
+    <Prose>
+      <Content />
+    </Prose>
+  </div>
+
+  <div class="stage" data-stage>
+    <figure class="map" style={`--ar: ${map.width} / ${map.height}`}>
+      <div class="pan" data-pan>
+        <svg viewBox={map.viewBox} aria-hidden="true" focusable="false" class="map-svg">
+          <path class="graticule" d={map.graticule} />
+          <path class="land" d={map.landPath} />
+          <path class="route-ghost" d={map.routePath} />
+          <path id="road-route" class="route" d={map.routePath} />
+          {map.cities.map((c) => (
+            <g class:list={['city', { 'city--heart': c.id === 'samarkand' }]} data-city={c.id} data-at={c.at}>
+              {c.id === 'samarkand' && <circle class="pulse" cx={c.x} cy={c.y} r="9" />}
+              <circle class="dot" cx={c.x} cy={c.y} r={c.id === 'samarkand' ? 9 : 5.5} />
+            </g>
+          ))}
+          <g class="caravan" data-caravan>
+            <path
+              transform={`translate(${map.cities[0]!.x - 20} ${map.cities[0]!.y - 34})`}
+              d="M3 11.5c0-1.8 1.6-3 3.3-2.5l1.6.6 1.7 5.2c.9-3.3 3.3-5.8 6.4-5.8 1.4-3.6 6.2-4.2 8-.4 1.3-.9 3-.4 3.6 1.1 2.7.4 4.6 2.7 4.6 5.6v.9c0 1.2-.5 2.3-1.3 3.1l.4 9.2h-2.2l-.8-8.1-1.8.6.5 7.5h-2.2l-1-7.2h-7l-.9 7.2h-2.2l.3-7.5-1.6-.6-.6 8.1h-2.2l.1-9.6c-1.4-1.5-2.5-3.7-3.2-6.3l-1-2.9-1.6.6L3 12.2z"
+            />
+          </g>
+        </svg>
+        <div class="labels" aria-hidden="true">
+          {map.cities.map((c) => (
+            <span
+              class:list={['label', { 'label--heart': c.id === 'samarkand' }]}
+              data-label={c.id}
+              style={`left:${pct(c.x, map.width)};top:${pct(c.y, map.height)}`}
+            >
+              {name(c.id)}
+            </span>
+          ))}
+        </div>
+      </div>
+      <svg class="mini js-only" viewBox={map.viewBox} aria-hidden="true" focusable="false">
+        <path class="land" d={map.landPath} />
+        <path class="route" d={map.routePath} />
+        <circle class="mini-dot" data-mini-dot cx={map.cities[0]!.x} cy={map.cities[0]!.y} r="26" />
+      </svg>
+      <figcaption class="visually-hidden">{entry.data.alt}</figcaption>
+    </figure>
+
+    <div class="panels">
+      {entry.data.panels.map((p, i) => (
+        <p class="panel" data-panel={i}>
+          {p}
+        </p>
+      ))}
+      <p class="heart" data-heart>
+        <span class="heart-dot" aria-hidden="true"></span>
+        {t(lang, 'road.heart')}: {name('samarkand')}
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .road {
+    position: relative;
+    z-index: var(--z-scene);
+    padding-top: var(--space-l);
+  }
+  .intro {
+    padding: 0 var(--gutter) var(--space-m);
+  }
+  .stage {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    gap: var(--space-m);
+    padding: calc(var(--header-h) + var(--space-s)) var(--gutter) var(--space-m);
+    overflow: hidden;
+  }
+  .map {
+    position: relative;
+    margin: 0;
+    width: min(100%, calc((100svh - var(--header-h) - 12rem) * 1600 / 690));
+    justify-self: center;
+  }
+  .pan {
+    position: relative;
+    aspect-ratio: var(--ar);
+    transform-origin: 0 0;
+  }
+  .map-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .graticule {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+    stroke-dasharray: 2 6;
+    vector-effect: non-scaling-stroke;
+  }
+  .land {
+    fill: var(--bg-raised);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .route-ghost {
+    fill: none;
+    stroke: var(--accent);
+    stroke-opacity: 0.35;
+    stroke-width: 2;
+    stroke-dasharray: 0 7;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .route {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .dot {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .city--heart .dot {
+    fill: var(--accent);
+  }
+  .pulse {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+  }
+  .caravan {
+    fill: var(--fg);
+  }
+  .labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .label {
+    position: absolute;
+    translate: -50% calc(-100% - 0.7rem);
+    font-size: clamp(0.75rem, 0.6vw + 0.45rem, 1rem);
+    white-space: nowrap;
+    color: var(--fg);
+    text-shadow:
+      0 0 6px var(--bg),
+      0 0 2px var(--bg);
+  }
+  .label--heart {
+    font: 800 clamp(1.25rem, 1.4vw + 0.6rem, 2rem) / 1 var(--font-display);
+    color: var(--accent);
+    text-transform: uppercase;
+    translate: -50% calc(-100% - 1rem);
+  }
+  .mini {
+    display: none;
+  }
+  .panels {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 34rem;
+  }
+  .panel,
+  .heart {
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+  }
+  .heart {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--accent);
+  }
+  .heart-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--accent);
+    rotate: 45deg;
+  }
+  /* В анимированном режиме панели сменяют друг друга на одном месте */
+  .road[data-motion='on'] .panels {
+    gap: 0;
+  }
+  .road[data-motion='on'] .panel,
+  .road[data-motion='on'] .heart {
+    grid-area: 1 / 1;
+  }
+  .road[data-motion='on'] .heart {
+    display: flex;
+    align-self: start;
+    transform: translateY(-140%);
+  }
+
+  /* Мобильный вариант: карта крупно и следует за караваном, мини-карта показывает весь путь */
+  @media (max-width: 767px) {
+    .stage {
+      align-content: start;
+      padding-top: calc(var(--header-h) + var(--space-m));
+    }
+    .map {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .pan {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+    }
+    :global(html.motion-ready:not(.motion-off)) .pan {
+      width: 260%;
+    }
+    .label {
+      font-size: 0.8125rem;
+    }
+    .label--heart {
+      font-size: 1.25rem;
+    }
+    :global(html.js:not(.motion-off)) .mini {
+      display: block;
+      position: absolute;
+      right: 0.5rem;
+      top: 0.5rem;
+      width: 38%;
+      background: color-mix(in oklab, var(--bg) 85%, transparent);
+      border: 1px solid var(--line-strong);
+      padding: 0.25rem;
+    }
+    .mini .route {
+      stroke-width: 1.5;
+    }
+    .mini-dot {
+      fill: var(--accent);
+    }
+  }
+  @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    .mini {
+      display: none !important;
+    }
+  }
+</style>

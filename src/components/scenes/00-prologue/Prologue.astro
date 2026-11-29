@@ -1,0 +1,149 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import type { Lang } from '../../../data/facts';
+import { t } from '../../../i18n/utils';
+import { generateGirih } from '../../../lib/girih';
+import ScrollHint from '../../ui/ScrollHint.astro';
+import Ornament from './Ornament.astro';
+
+interface Props {
+  entry: CollectionEntry<'chapters'>;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const { Content } = await render(entry);
+const orn = generateGirih({
+  tiling: 'octagon-square',
+  contactAngle: 67.5,
+  cell: 34,
+  cols: 4,
+  rows: 4,
+  circular: true,
+  ringStep: 30,
+});
+---
+
+<section id="prologue" class="prologue" data-scene="prologue" aria-labelledby="prologue-title">
+  <div class="stage">
+    <Ornament orn={orn} class="orn" />
+    <p class="frame frame--tl tabular">
+      {t(lang, 'coords.samarkand')}
+      <br />
+      {t(lang, 'coords.value')}
+    </p>
+    <p class="frame frame--tr">
+      {entry.data.short}
+      <br />
+      {t(lang, 'prologue.meta')}
+    </p>
+  </div>
+  <h1 id="prologue-title" class="title">
+    <span class="w1" data-split>
+      {entry.data.title}
+    </span>
+    <span class="w2">{entry.data.labels.subtitle}</span>
+  </h1>
+  <div class="foot">
+    <div class="lead">
+      <Content />
+    </div>
+    <ScrollHint label={t(lang, 'scroll.hint')} />
+  </div>
+</section>
+
+<style>
+  .prologue {
+    position: relative;
+    z-index: var(--z-scene);
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    padding: calc(var(--header-h) + var(--space-s)) var(--gutter) var(--space-m);
+    overflow: clip;
+  }
+  .stage {
+    position: relative;
+    min-height: 0;
+  }
+  .stage :global(.orn) {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: min(96svh, 96vw);
+    translate: -50% -50%;
+    z-index: -1;
+  }
+  .frame {
+    position: absolute;
+    top: var(--space-s);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 0.3rem 0.65rem;
+    font-size: var(--fs-micro);
+    line-height: 1.4;
+    max-width: none;
+  }
+  .frame--tl {
+    left: 0;
+  }
+  .frame--tr {
+    right: 0;
+    text-align: right;
+  }
+  .title {
+    font-size: var(--fs-hero);
+    position: relative;
+  }
+  .title span {
+    display: block;
+  }
+  .w2 {
+    font-weight: 300;
+    font-size: 0.56em;
+    text-align: right;
+    margin-top: -0.04em;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-m);
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-s);
+    margin-top: var(--space-s);
+  }
+  .lead {
+    max-width: 40ch;
+    font-size: var(--fs-body);
+  }
+  @media (max-width: 767px) {
+    .frame--tr {
+      display: none;
+    }
+    .stage :global(.orn) {
+      width: 150vw;
+      top: 50%;
+    }
+    .title {
+      font-size: clamp(4rem, 29vw, 8rem);
+    }
+    .w2 {
+      text-align: left;
+      font-size: 0.42em;
+      margin-top: 0.05em;
+    }
+    .foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  /* Начальное состояние до запуска анимации: только при работающем JS и включённом движении */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.motion-off):not(.motion-fallback):not(.motion-ready)) .stage :global(.orn .ln),
+    :global(html.js:not(.motion-off):not(.motion-fallback):not(.motion-ready)) .stage :global(.orn .dt) {
+      visibility: hidden;
+    }
+  }
+</style>

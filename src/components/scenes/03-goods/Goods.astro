@@ -1,0 +1,156 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import type { Lang } from '../../../data/facts';
+import { t } from '../../../i18n/utils';
+import ChapterHead from '../../ui/ChapterHead.astro';
+import Prose from '../../ui/Prose.astro';
+import { GOODS_ICONS } from './icons';
+
+interface Props {
+  entry: CollectionEntry<'chapters'>;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<section id="goods" class="goods" data-scene="goods" aria-labelledby="goods-title">
+  <div class="intro">
+    <ChapterHead lang={lang} id="goods" order={entry.data.order} title={entry.data.title} />
+    <Prose>
+      <Content />
+    </Prose>
+  </div>
+  <div class="stage" data-stage>
+    <p class="hint js-only" aria-hidden="true">
+      {t(lang, 'goods.hint')}
+    </p>
+    <div class="viewport" data-viewport>
+      <ul class="track" data-track>
+        {entry.data.items.map((item) => (
+          <li class="card" data-card>
+            <svg class="icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-icon>
+              <path d={GOODS_ICONS[item.key] ?? ''} />
+            </svg>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .goods {
+    position: relative;
+    z-index: var(--z-scene);
+    padding-top: var(--space-l);
+  }
+  .intro {
+    padding: 0 var(--gutter) var(--space-m);
+  }
+  .stage {
+    position: relative;
+    padding: 0 0 var(--space-l);
+  }
+  .hint {
+    display: none;
+  }
+  .viewport {
+    padding: 0 var(--gutter);
+  }
+  .track {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space-m);
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-s) var(--space-s);
+    border-top: 1px solid var(--accent);
+    background: linear-gradient(var(--bg-raised), transparent 70%);
+  }
+  .icon {
+    width: clamp(3.5rem, 5vw, 5rem);
+    height: auto;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  h3 {
+    font: 800 clamp(2rem, 2.4vw + 1rem, 3.25rem) / 0.9 var(--font-display);
+    text-transform: uppercase;
+  }
+  .card p {
+    color: var(--fg);
+    max-width: 30ch;
+  }
+
+  /* Desktop с анимацией: горизонтальная лента внутри вертикального скролла */
+  .goods[data-motion='desktop'] .stage {
+    height: 100svh;
+    display: grid;
+    align-content: center;
+    padding: var(--header-h) 0 0;
+    overflow: hidden;
+  }
+  .goods[data-motion='desktop'] .hint {
+    display: block;
+    padding: 0 var(--gutter) var(--space-s);
+    color: var(--muted);
+    font-size: var(--fs-small);
+  }
+  .goods[data-motion='desktop'] .viewport {
+    padding: 0;
+  }
+  .goods[data-motion='desktop'] .track {
+    display: flex;
+    width: max-content;
+    padding: 0 var(--gutter);
+    gap: var(--space-m);
+  }
+  .goods[data-motion='desktop'] .card {
+    width: clamp(20rem, 28vw, 26rem);
+    min-height: 26rem;
+  }
+
+  /* Телефон: нативная горизонтальная прокрутка со снапом */
+  @media (max-width: 767px) {
+    .viewport {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      padding: 0;
+    }
+    .viewport::-webkit-scrollbar {
+      display: none;
+    }
+    .track {
+      display: flex;
+      width: max-content;
+      padding: 0 var(--gutter);
+      gap: var(--space-s);
+    }
+    .card {
+      width: min(78vw, 20rem);
+      scroll-snap-align: start;
+      scroll-margin-left: var(--gutter);
+    }
+    .hint {
+      display: block;
+      padding: 0 var(--gutter) var(--space-s);
+      color: var(--muted);
+      font-size: var(--fs-small);
+    }
+  }
+</style>

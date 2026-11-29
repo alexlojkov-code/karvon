@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Prologue from '../components/scenes/00-prologue/Prologue.astro';
+import Road from '../components/scenes/01-road/Road.astro';
+import Marakanda from '../components/scenes/02-marakanda/Marakanda.astro';
+import Goods from '../components/scenes/03-goods/Goods.astro';
+import Paper from '../components/scenes/04-paper/Paper.astro';
+import Timur from '../components/scenes/05-timur/Timur.astro';
+import Ulugbek from '../components/scenes/06-ulugbek/Ulugbek.astro';
+import Registan from '../components/scenes/07-registan/Registan.astro';
+import Epilogue from '../components/scenes/08-epilogue/Epilogue.astro';
+import type { Lang } from '../data/facts';
+import { t, localizedPath } from '../i18n/utils';
+import { LANG_NAMES } from '../i18n/ui';
+import { SITE_URL } from '../data/site';
+import type { NavChapter } from '../components/layout/types';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const entries = (await getCollection('chapters', (e) => e.data.lang === lang)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const chapters: NavChapter[] = entries.map((e) => ({ id: e.data.scene, order: e.data.order, short: e.data.short }));
+const get = (scene: string) => {
+  const e = entries.find((x) => x.data.scene === scene);
+  if (!e) throw new Error(`chapter ${scene} (${lang}) is missing`);
+  return e;
+};
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: t(lang, 'site.title'),
+  description: t(lang, 'site.description'),
+  inLanguage: LANG_NAMES[lang].htmlLang,
+  url: new URL(localizedPath(lang, '/'), SITE_URL).href,
+  image: new URL(`/og/${lang}.png`, SITE_URL).href,
+  datePublished: '2026-11-29',
+  about: [
+    { '@type': 'Place', name: 'Samarkand' },
+    { '@type': 'Thing', name: 'Silk Road' },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  path="/"
+  title={t(lang, 'site.title')}
+  description={t(lang, 'site.description')}
+  chapters={chapters}
+  jsonLd={jsonLd}
+  motion
+>
+  <Prologue entry={get('prologue')} lang={lang} />
+  <Road entry={get('road')} lang={lang} />
+  <Marakanda entry={get('marakanda')} lang={lang} />
+  <Goods entry={get('goods')} lang={lang} />
+  <Paper entry={get('paper')} lang={lang} />
+  <Timur entry={get('timur')} lang={lang} />
+  <Ulugbek entry={get('ulugbek')} lang={lang} />
+  <Registan entry={get('registan')} lang={lang} />
+  <Epilogue entry={get('epilogue')} lang={lang} />
+</BaseLayout>
+
+<script>
+  import { boot } from '../scripts/motion/boot';
+  import { scenes } from '../scripts/motion/scenes';
+  void boot(scenes);
+</script>

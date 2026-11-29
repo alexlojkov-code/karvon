@@ -1,0 +1,184 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { FACTS, type Lang } from '../../../data/facts';
+import { localizedPath, t } from '../../../i18n/utils';
+import { generateStars } from '../../../lib/random';
+import ChapterHead from '../../ui/ChapterHead.astro';
+import FactCard from '../../ui/FactCard.astro';
+import Prose from '../../ui/Prose.astro';
+
+interface Props {
+  entry: CollectionEntry<'chapters'>;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const { Content } = await render(entry);
+const stars = generateStars(90, 329).map((s) => ({
+  x: (s.x * 1600).toFixed(0),
+  y: (s.y * 330).toFixed(0),
+  r: (0.6 + s.b * 2).toFixed(1),
+}));
+const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#age`;
+---
+
+<section id="marakanda" class="marakanda" data-scene="marakanda" aria-labelledby="marakanda-title">
+  <figure class="scape" aria-hidden="true" data-scape>
+    <svg class="layer l-sky" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" data-depth="0.04">
+      {stars.map((s) => (
+        <circle cx={s.x} cy={s.y} r={s.r} />
+      ))}
+    </svg>
+    <svg class="layer l-far" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" data-depth="0.1">
+      <path d="M0 470L120 400L210 440L330 350L420 410L520 330L640 420L760 360L880 430L990 340L1100 410L1220 330L1330 420L1460 370L1600 430V700H0Z" />
+    </svg>
+    <svg class="layer l-hill" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" data-depth="0.2">
+      <path
+        class="fill"
+        d="M0 560C220 540 360 470 560 452C760 434 860 470 1010 500C1160 530 1330 520 1600 548V700H0Z"
+      />
+      <path class="crest" d="M0 560C220 540 360 470 560 452C760 434 860 470 1010 500C1160 530 1330 520 1600 548" />
+    </svg>
+    <svg class="layer l-walls" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" data-depth="0.3">
+      <path d="M470 470V418H500V428H528V410H556V462 M610 452V396H640V404H676V388H700V446 M760 452V420H792V412H818V430H846V462 M930 478V430H962V438H990V490" />
+      <path class="ground" d="M440 476L480 466L560 460L620 452L700 448L780 452L860 466L940 482L1010 494" />
+    </svg>
+    <svg class="layer l-front" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" data-depth="0.42">
+      <path d="M0 640C180 610 320 628 480 618C700 604 860 640 1080 630C1280 622 1440 610 1600 626V700H0Z" />
+    </svg>
+  </figure>
+
+  <div class="content">
+    <div class="text">
+      <ChapterHead lang={lang} id="marakanda" order={entry.data.order} title={entry.data.title} />
+      <Prose>
+        <Content />
+      </Prose>
+    </div>
+    <div class="age">
+      <p class="counter tabular" aria-hidden="true">
+        <span data-counter data-from="2750" data-to="3000">
+          3000
+        </span>
+      </p>
+      <p class="counter-label">{t(lang, 'marakanda.counter')}</p>
+      <p class="visually-hidden">{FACTS.age.statement[lang]}</p>
+      <p class="counter-note">{entry.data.labels.counterNote}</p>
+      <a class="counter-src" href={ageHref}>
+        {t(lang, 'fact.disputed')} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+  <div class="facts">
+    {entry.data.facts.map((f) => (
+      <FactCard lang={lang} id={f} />
+    ))}
+  </div>
+</section>
+
+<style>
+  .marakanda {
+    position: relative;
+    z-index: var(--z-scene);
+    padding-bottom: var(--space-l);
+  }
+  .scape {
+    position: relative;
+    margin: 0;
+    height: clamp(18rem, 62svh, 40rem);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
+    mask-image: linear-gradient(to bottom, transparent, #000 18%);
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .l-sky {
+    fill: var(--fg);
+    opacity: 0.55;
+  }
+  .l-far {
+    fill: #1c2654;
+  }
+  .l-hill .fill {
+    fill: #223066;
+  }
+  .l-hill .crest {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 0 7;
+    stroke-linecap: round;
+  }
+  .l-walls path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .l-walls .ground {
+    stroke-width: 1.5;
+    opacity: 0.6;
+  }
+  .l-front {
+    fill: var(--c-night-deep);
+  }
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-l);
+    align-items: end;
+    padding: 0 var(--gutter);
+    margin-top: calc(var(--space-m) * -1);
+    position: relative;
+  }
+  .age {
+    display: grid;
+    gap: 0.4rem;
+    border-top: 1px solid var(--accent);
+    padding-top: var(--space-s);
+  }
+  .counter {
+    font: 800 clamp(5rem, 10vw, 10rem) / 0.85 var(--font-display);
+    color: var(--accent);
+  }
+  .counter-label {
+    font: 300 var(--fs-h3) / 1.1 var(--font-display);
+    text-transform: uppercase;
+  }
+  .counter-note {
+    color: var(--muted);
+    font-size: var(--fs-small);
+  }
+  .counter-src {
+    justify-self: start;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    padding: 0.35rem 0;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: var(--space-l) var(--gutter) 0;
+  }
+  @media (max-width: 899px) {
+    .content {
+      grid-template-columns: 1fr;
+      gap: var(--space-m);
+    }
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
+  /* На телефоне — три слоя вместо пяти */
+  @media (max-width: 767px) {
+    .l-sky,
+    .l-walls {
+      display: none;
+    }
+  }
+</style>

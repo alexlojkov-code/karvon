@@ -1,0 +1,191 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { FACTS, type Lang } from '../../../data/facts';
+import { generateStars } from '../../../lib/random';
+import ChapterHead from '../../ui/ChapterHead.astro';
+import FactCard from '../../ui/FactCard.astro';
+import Prose from '../../ui/Prose.astro';
+import Facade from './Facade.astro';
+
+interface Props {
+  entry: CollectionEntry<'chapters'>;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const { Content } = await render(entry);
+const yearsOf = (id: 'ulugbek-madrasa' | 'sher-dor' | 'tilya-kori') =>
+  FACTS[id].value.en.split('–').map(Number) as [number, number];
+// Порядок в кадре — как на площади: Улугбек слева, Тилля-Кари в центре, Шердор справа
+const buildings = [
+  { kind: 'ulugbek' as const, fact: 'ulugbek-madrasa' as const, label: entry.data.labels.ulugbek ?? '' },
+  { kind: 'tilyakori' as const, fact: 'tilya-kori' as const, label: entry.data.labels.tilyakori ?? '' },
+  { kind: 'sherdor' as const, fact: 'sher-dor' as const, label: entry.data.labels.sherdor ?? '' },
+].map((b) => ({ ...b, years: yearsOf(b.fact) }));
+const stars = generateStars(140, 1660).map((s) => ({
+  x: (s.x * 1000).toFixed(0),
+  y: (s.y * 300).toFixed(0),
+  r: (0.6 + s.b * 1.8).toFixed(1),
+}));
+---
+
+<section id="registan" class="registan" data-scene="registan" aria-labelledby="registan-title">
+  <div class="intro">
+    <ChapterHead lang={lang} id="registan" order={entry.data.order} title={entry.data.title} />
+    <Prose>
+      <Content />
+    </Prose>
+  </div>
+  <div class="stage" data-stage>
+    <figure class="square">
+      <div class="sky sky--day" data-sky-day aria-hidden="true"></div>
+      <div class="sky sky--dusk" data-sky-dusk aria-hidden="true"></div>
+      <svg
+        class="night-stars"
+        viewBox="0 0 1000 300"
+        preserveAspectRatio="xMidYMin slice"
+        aria-hidden="true"
+        data-night-stars
+      >
+        {stars.map((s) => (
+          <circle cx={s.x} cy={s.y} r={s.r} />
+        ))}
+      </svg>
+      <p class="year tabular" aria-hidden="true">
+        <span data-year>1660</span>
+      </p>
+      <div class="row">
+        {buildings.map((b) => (
+          <div class:list={['bld', `bld--${b.kind}`]} data-bld={b.kind} data-from={b.years[0]} data-to={b.years[1]}>
+            <div class="rise" data-rise>
+              <Facade kind={b.kind} label={b.label} />
+            </div>
+            <p class="cap" data-cap>
+              <span class="cap-name">{b.label}</span>
+              <span class="cap-years tabular">{FACTS[b.fact].value[lang]}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+      <figcaption class="visually-hidden">{entry.data.alt}</figcaption>
+    </figure>
+  </div>
+  <div class="facts">
+    {entry.data.facts.map((f) => (
+      <FactCard lang={lang} id={f} />
+    ))}
+  </div>
+</section>
+
+<style>
+  .registan {
+    position: relative;
+    z-index: var(--z-scene);
+    padding: var(--space-l) 0;
+  }
+  .intro {
+    padding: 0 var(--gutter) var(--space-m);
+  }
+  .stage {
+    padding: 0 var(--gutter);
+  }
+  .square {
+    position: relative;
+    margin: 0;
+    display: grid;
+    align-content: end;
+    min-height: clamp(24rem, 72svh, 48rem);
+    padding: var(--space-m) var(--space-m) var(--space-s);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .sky--day {
+    background: linear-gradient(#5d7fa3, #a9bfcf 55%, #e8d9b8);
+    opacity: 0;
+  }
+  .sky--dusk {
+    background: linear-gradient(#1b1d48, #5a2f55 45%, #c0603a 80%, #e0a050);
+    opacity: 0;
+  }
+  .night-stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 60%;
+    z-index: -1;
+    fill: var(--fg);
+  }
+  .year {
+    position: absolute;
+    top: var(--space-s);
+    left: 50%;
+    translate: -50% 0;
+    font: 800 clamp(3.5rem, 8vw, 8rem) / 1 var(--font-display);
+    color: var(--accent);
+    max-width: none;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr;
+    align-items: end;
+    gap: clamp(0.5rem, 3vw, 3rem);
+  }
+  .bld {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .cap {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.1rem;
+    padding: 0.4rem 0.5rem;
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+    max-width: none;
+  }
+  .cap-name {
+    font-size: var(--fs-small);
+  }
+  .cap-years {
+    font: 800 clamp(1.25rem, 1.5vw + 0.6rem, 2rem) / 1 var(--font-display);
+    color: var(--accent);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: var(--space-m) var(--gutter) 0;
+  }
+  .registan[data-motion='pin'] .stage {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding-top: calc(var(--header-h) + var(--space-s));
+  }
+  @media (max-width: 899px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 767px) {
+    .square {
+      padding: var(--space-l) 0.5rem var(--space-s);
+    }
+    .cap {
+      padding: 0.3rem 0.2rem;
+    }
+    .cap-name {
+      font-size: 0.6875rem;
+      line-height: 1.2;
+    }
+    .cap-years {
+      font-size: 0.9375rem;
+    }
+  }
+</style>

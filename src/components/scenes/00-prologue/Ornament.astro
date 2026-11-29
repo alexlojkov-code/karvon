@@ -1,0 +1,40 @@
+---
+import type { GirihResult } from '../../../lib/girih';
+
+interface Props {
+  orn: GirihResult;
+  class?: string;
+}
+const { orn, class: cls } = Astro.props;
+const n = orn.rings.length;
+// Точки крупнее и ярче к центру, к краю орнамент растворяется
+const ringOpacity = (i: number) => (1 - (i / n) * 0.82).toFixed(2);
+---
+
+<svg class:list={['girih', cls]} viewBox={orn.viewBox} aria-hidden="true" focusable="false" data-ornament>
+  <g class="lines" fill="none" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" opacity="0.35">
+    {orn.rings.map((d, i) => (
+      <path class="ln" d={d} data-ring={i} />
+    ))}
+  </g>
+  <g class="dots" fill="none" stroke="currentColor" stroke-linecap="round">
+    {orn.rings.map((d, i) => (
+      <path
+        class="dt"
+        d={d}
+        data-ring={i}
+        opacity={ringOpacity(i)}
+        stroke-width={(2.6 - (i / n) * 1.4).toFixed(2)}
+        stroke-dasharray="0 4.6"
+      />
+    ))}
+  </g>
+</svg>
+
+<style>
+  .girih {
+    color: var(--accent);
+    height: auto;
+    overflow: visible;
+  }
+</style>

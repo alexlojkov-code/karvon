@@ -1,0 +1,126 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import type { Lang } from '../../../data/facts';
+import { GITHUB_URL } from '../../../data/site';
+import { localizedPath, t } from '../../../i18n/utils';
+import { generateGirih } from '../../../lib/girih';
+import ChapterHead from '../../ui/ChapterHead.astro';
+import FactCard from '../../ui/FactCard.astro';
+import Prose from '../../ui/Prose.astro';
+import Ornament from '../00-prologue/Ornament.astro';
+
+interface Props {
+  entry: CollectionEntry<'chapters'>;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const { Content } = await render(entry);
+const base = import.meta.env.BASE_URL;
+const orn = generateGirih({
+  tiling: 'octagon-square',
+  contactAngle: 67.5,
+  cell: 34,
+  cols: 3,
+  rows: 3,
+  circular: true,
+  ringStep: 30,
+});
+---
+
+<section id="epilogue" class="epilogue" data-scene="epilogue" aria-labelledby="epilogue-title">
+  <Ornament orn={orn} class="orn" />
+  <div class="inner">
+    <ChapterHead lang={lang} id="epilogue" order={entry.data.order} title={entry.data.title} />
+    <div class="grid">
+      <Prose>
+        <Content />
+      </Prose>
+      {entry.data.facts.map((f) => (
+        <FactCard lang={lang} id={f} />
+      ))}
+    </div>
+    <p class="end">{entry.data.labels.end}</p>
+    <nav class="cta" aria-label={t(lang, 'footer.about')}>
+      <a href={localizedPath(lang, '/about/', base)}>{t(lang, 'footer.about')}</a>
+      <a href={localizedPath(lang, '/sources/', base)}>{t(lang, 'footer.sources')}</a>
+      <a href={GITHUB_URL} rel="noopener">
+        GitHub
+      </a>
+    </nav>
+  </div>
+</section>
+
+<style>
+  .epilogue {
+    position: relative;
+    z-index: var(--z-scene);
+    min-height: 100svh;
+    padding: var(--space-l) var(--gutter);
+    overflow: clip;
+    display: grid;
+    align-content: center;
+  }
+  .epilogue :global(.orn) {
+    position: absolute;
+    right: -8vw;
+    top: 50%;
+    width: min(52vw, 52rem);
+    translate: 0 -50%;
+    z-index: -1;
+  }
+  .inner {
+    position: relative;
+    max-width: min(46rem, 56%);
+  }
+  .grid {
+    display: grid;
+    gap: var(--space-m);
+    align-items: start;
+  }
+  .end {
+    margin-top: var(--space-l);
+    font: 300 var(--fs-h2) / 0.9 var(--font-display);
+    text-transform: uppercase;
+    max-width: none;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+  .cta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border: 1px solid var(--accent);
+    color: var(--fg);
+    text-decoration: none;
+    font-weight: 500;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .cta a:first-child {
+    background: var(--accent);
+    color: var(--c-night);
+  }
+  @media (hover: hover) {
+    .cta a:hover {
+      background: var(--accent);
+      color: var(--c-night);
+    }
+  }
+  @media (max-width: 899px) {
+    .inner {
+      max-width: none;
+    }
+    .epilogue :global(.orn) {
+      right: -45vw;
+      width: 120vw;
+      opacity: 0.22;
+    }
+  }
+</style>

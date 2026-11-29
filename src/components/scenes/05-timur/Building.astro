@@ -1,0 +1,106 @@
+---
+/**
+ * Стилизованный контурный рисунок здания. Каждый слой — отдельная группа,
+ * чтобы сцена рисовала их по очереди: ground → walls → portal → dome-outline → dome-fill → tiles.
+ */
+import { generateGirih } from '../../../lib/girih';
+
+interface Props {
+  kind: 'bibi' | 'gur';
+  label: string;
+}
+const { kind, label } = Astro.props;
+const tile = generateGirih({ tiling: 'octagon-square', contactAngle: 67.5, cell: 9, cols: 1, rows: 1 });
+const pid = `tile-${kind}`;
+const ribs = [218, 244, 272, 300, 328, 356, 382].map((x) => `M${x} 150Q${(x + 300) / 2 + (x - 300) * 0.32} 72 300 30`);
+---
+
+<svg class:list={['building', `building--${kind}`]} viewBox="0 0 600 520" role="img" aria-label={label} data-building>
+  <defs>
+    <pattern id={pid} width={tile.width} height={tile.height} patternUnits="userSpaceOnUse">
+      <path d={tile.rings.join('')} fill="none" style="stroke: var(--glaze)" stroke-width="1.1" />
+    </pattern>
+  </defs>
+  {kind === 'bibi' ? (
+    <>
+      <g class="b-ground">
+        <path d="M20 482H580" />
+      </g>
+      <g class="b-walls">
+        <path d="M80 482V300H520V482M70 300H530" />
+        <path d="M110 482V330H160V482M440 482V330H490V482" />
+      </g>
+      <g class="b-dome-fill">
+        <path d="M226 96C226 46 262 18 300 12C338 18 374 46 374 96Z" />
+      </g>
+      <g class="b-dome-outline">
+        <path d="M238 124V96H362V124M226 96C226 46 262 18 300 12C338 18 374 46 374 96ZM300 12V-4" />
+      </g>
+      <g class="b-tiles">
+        <path
+          d="M210 482V140H390V482H365V262C365 204 332 168 300 152C268 168 235 204 235 262V482Z"
+          fill={`url(#${pid})`}
+          stroke="none"
+        />
+      </g>
+      <g class="b-portal">
+        <path d="M190 482V124H410V482M210 482V140H390V482M235 482V262C235 204 268 168 300 152C332 168 365 204 365 262V482" />
+        <path d="M162 482V106H194V482M156 106H200M406 482V106H438V482M400 106H444" />
+      </g>
+    </>
+  ) : (
+    <>
+      <g class="b-ground">
+        <path d="M20 482H580" />
+      </g>
+      <g class="b-walls">
+        <path d="M150 482V262H450V482M150 262L178 240H422L450 262" />
+        <path d="M178 482V290H212V482M388 482V290H422V482" />
+      </g>
+      <g class="b-dome-fill">
+        <path d="M188 150C182 86 234 42 300 30C366 42 418 86 412 150Z" />
+      </g>
+      <g class="b-dome-outline">
+        <path d="M202 240V150H398V240M188 150C182 86 234 42 300 30C366 42 418 86 412 150ZM300 30V12" />
+        {ribs.map((d) => (
+          <path d={d} />
+        ))}
+      </g>
+      <g class="b-tiles">
+        <rect x="202" y="168" width="196" height="54" fill={`url(#${pid})`} stroke="none" />
+      </g>
+      <g class="b-portal">
+        <path d="M235 482V284H365V482M258 482V352C258 322 280 302 300 294C320 302 342 322 342 352V482M202 168H398M202 222H398" />
+      </g>
+    </>
+  )}
+</svg>
+
+<style>
+  .building {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .building :global(g) {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .building :global(path),
+  .building :global(rect) {
+    vector-effect: non-scaling-stroke;
+  }
+  .building :global(.b-ground) {
+    stroke: var(--accent);
+  }
+  .building :global(.b-dome-fill) {
+    fill: var(--c-turquoise);
+    stroke: none;
+  }
+  .building :global(.b-dome-outline) {
+    stroke: var(--fg);
+  }
+</style>
