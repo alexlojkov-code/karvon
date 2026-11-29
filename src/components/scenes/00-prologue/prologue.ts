@@ -3,86 +3,92 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import type { Conditions, Scene } from '../../../scripts/motion/types';
 import { BREAKPOINTS } from '../../../scripts/motion/types';
+import { createSand } from './sand';
 
+/**
+ * Пролог: мастер размечает орнамент тонкими линиями от центра, затем песок пустыни
+ * поднимается из-за заголовка и ложится в узор. Курсор раздвигает песок, касание
+ * пускает волну, прокрутка вниз сдувает узор ветром на запад — туда, куда идёт караван.
+ */
 export const prologue: Scene = {
   id: 'prologue',
 
-  init({ root, mm }) {
+  init({ root, mm, expose }) {
     mm.add(BREAKPOINTS, (c) => {
       const { isMobile } = c.conditions as Conditions;
       const lines = gsap.utils.toArray<SVGPathElement>('.orn .ln', root);
       const dots = gsap.utils.toArray<SVGPathElement>('.orn .dt', root);
       const orn = root.querySelector<SVGSVGElement>('.orn');
+      const canvas = root.querySelector<HTMLCanvasElement>('[data-sand]');
       const w1 = root.querySelector<HTMLElement>('[data-split]');
       const w2 = root.querySelector<HTMLElement>('.w2');
+      const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-      // 1. Загрузка: линии рисуются кольцами от центра, затем проявляются точки
-      const intro = gsap.timeline({ defaults: { ease: 'power2.out' } });
-      gsap.set([...lines, ...dots], { visibility: 'visible' });
-      intro.from(lines, { drawSVG: '50% 50%', duration: 0.9, stagger: 0.07 }, 0);
-      intro.from(dots, { opacity: 0, duration: 0.6, stagger: 0.06 }, 0.35);
+      // Точки рисует песок на canvas; статичный пунктир остаётся для режима без движения
+      gsap.set(lines, { visibility: 'visible' });
+      gsap.set(dots, { visibility: 'hidden' });
+      if (canvas) gsap.set(canvas, { display: 'block' });
 
-      if (w1) {
-        // Буквы стартуют полупрозрачными, а не с нуля: h1 — LCP-элемент
-        // Имя заголовка задано aria-label на h1, буквы скрыты от скринридеров
-        const split = SplitText.create(w1, { type: 'chars', aria: 'hidden', charsClass: 'char' });
-        intro.from(split.chars, { yPercent: 30, opacity: 0.15, duration: 0.6, stagger: 0.03, ease: 'power3.out' }, 0.1);
+      const sand =
+        canvas && orn
+          ? createSand(canvas, orn, { density: 1, maxRotation: isMobile ? 0 : 15, pointer: finePointer })
+          : null;
+
+      // 1. Вступление (≈ 3,4 с, один раз за визит): разметка → песок → заголовок
+      const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
+      intro.from(lines, { drawSVG: '50% 50%', duration: 1.1, stagger: 0.06 }, 0);
+      intro.to(lines, { opacity: 0.55, duration: 0.8, ease: 'power2.out' }, 0.9);
+      if (sand) {
+        // Темп каждой песчинки задаёт её собственный expo.out внутри sand.ts
+        intro.fromTo(sand.state, { build: 0 }, { build: 1, duration: 3.2, ease: 'none' }, 0.2);
       }
-      if (w2) intro.from(w2, { opacity: 0.15, y: 16, duration: 0.6, ease: 'power3.out' }, 0.45);
-
-      // 2. Скролл: орнамент медленно поворачивается и растёт, заголовок уходит вверх
-      const scroll = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true },
-      });
-      if (orn) scroll.to(orn, { rotation: isMobile ? 0 : 15, scale: 1.2, transformOrigin: '50% 50%' }, 0);
-      scroll.to(root.querySelector('.title'), { yPercent: -30 }, 0);
-
-      // 3. Живой узор: точки текут вдоль линий, как караваны по дорогам (соседние кольца — навстречу),
-      //    и раз в несколько секунд от центра к краю проходит волна света.
-      //    Пунктир «0 4.6»: сдвиг на один период — бесшовный цикл.
-      const PERIOD = 4.6;
-      const flow = gsap.to(dots, {
-        strokeDashoffset: (i: number) => (i % 2 ? PERIOD : -PERIOD),
-        duration: isMobile ? 2.4 : 1.8,
-        ease: 'none',
-        repeat: -1,
-        paused: true,
-        autoRound: false, // доли пикселя: без округления движение плавное
-      });
-      const wave = gsap.timeline({ repeat: -1, repeatDelay: 2.2, paused: true });
-      dots.forEach((d, i) => {
-        const base = Number(d.getAttribute('opacity') ?? 1);
-        wave.to(
-          d,
-          { opacity: Math.min(1, base + 0.4), duration: 0.45, ease: 'sine.out', yoyo: true, repeat: 1 },
-          i * 0.11,
-        );
-      });
-
-      // Крутится только пока пролог на экране и после вступления
-      let visible = true;
-      let introDone = false;
-      const sync = () => {
-        const on = visible && introDone;
-        flow.paused(!on);
-        wave.paused(!on);
-      };
+      if (w1) {
+        // Буквы стартуют полупрозрачными, а не с нуля: h1 — LCP-элемент.
+        // Имя заголовка задано aria-label на h1, буквы скрыты от скринридеров.
+        const split = SplitText.create(w1, { type: 'chars', aria: 'hidden', charsClass: 'char' });
+        intro.from(split.chars, { yPercent: 30, opacity: 0.15, duration: 0.7, stagger: 0.035 }, 0.15);
+      }
+      if (w2) intro.from(w2, { opacity: 0.15, y: 16, duration: 0.7 }, 0.5);
       intro.eventCallback('onComplete', () => {
-        introDone = true;
         // Метка для тестов: вступление закончилось, текст в финальном контрасте
         gsap.set(root, { attr: { 'data-intro': 'done' } });
-        sync();
       });
-      ScrollTrigger.create({
-        trigger: root,
-        start: 'top bottom',
-        end: 'bottom top',
-        onToggle: (self) => {
-          visible = self.isActive;
-          sync();
+
+      // 2. Скролл: линии поворачиваются и растут, песок сдувает ветром, заголовок уходит вверх
+      const scroll = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+          onUpdate: (self) => {
+            if (sand) sand.state.scroll = self.progress;
+          },
         },
       });
+      if (orn) scroll.to(orn, { rotation: isMobile ? 0 : 15, scale: 1.2, transformOrigin: '50% 50%' }, 0);
+      scroll.to(lines, { opacity: 0.15 }, 0);
+      scroll.to(root.querySelector('.title'), { yPercent: -30 }, 0);
+      expose(scroll);
+
+      // 3. Песок живёт только пока первый экран виден; при ресайзе пересчитываем геометрию
+      if (sand) {
+        ScrollTrigger.create({
+          trigger: root,
+          start: 'top bottom',
+          end: 'bottom top',
+          onToggle: (self) => (self.isActive ? sand.start() : sand.stop()),
+        });
+        sand.start();
+        const onRefresh = () => sand.resize();
+        ScrollTrigger.addEventListener('refresh', onRefresh);
+        return () => {
+          ScrollTrigger.removeEventListener('refresh', onRefresh);
+          sand.destroy();
+        };
+      }
+      return undefined;
     });
     return () => {};
   },

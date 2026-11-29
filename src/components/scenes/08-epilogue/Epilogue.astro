@@ -28,6 +28,7 @@ const orn = generateGirih({
 
 <section id="epilogue" class="epilogue" data-scene="epilogue" aria-labelledby="epilogue-title">
   <Ornament orn={orn} class="orn" />
+  <canvas class="sand" aria-hidden="true" data-sand></canvas>
   <div class="inner">
     <ChapterHead lang={lang} id="epilogue" order={entry.data.order} title={entry.data.title} />
     <div class="grid">
@@ -60,6 +61,16 @@ const orn = generateGirih({
     width: min(52vw, 52rem);
     translate: 0 -50%;
     z-index: -1;
+  }
+  /* Песок возвращается ветром с запада; показывает его сцена */
+  .sand {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
   }
   .inner {
     position: relative;
