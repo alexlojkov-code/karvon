@@ -44,6 +44,8 @@ export interface SandOptions {
   origin?: 'below' | 'west';
   /** гасить песок по скроллу (пролог) */
   windOnScroll?: boolean;
+  /** на светлой бумаге песок темнее, блик — бирюзовый */
+  tone?: 'paper' | 'night';
 }
 
 export interface Sand {
@@ -56,8 +58,10 @@ export interface Sand {
   destroy(): void;
 }
 
-const GOLD = [201, 154, 46] as const; // --c-gold
-const GOLD_HI = [242, 205, 120] as const; // блик волны
+const TONES = {
+  night: { base: [201, 154, 46], hi: [242, 205, 120] }, // --c-gold и блик волны
+  paper: { base: [150, 108, 28], hi: [22, 138, 144] }, // тёмное золото и бирюза глазури
+} as const;
 const PERIOD = 4.6; // шаг пунктира в SVG
 const BUCKETS = 8; // уровней яркости → 8 вызовов fill() на кадр
 const outEase = gsap.parseEase('expo.out');
@@ -272,6 +276,7 @@ export function createSand(canvas: HTMLCanvasElement, svg: SVGSVGElement, opts: 
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    const { base: GOLD, hi: GOLD_HI } = TONES[opts.tone ?? 'night'];
     for (let b = 0; b < BUCKETS; b++) {
       const a = (b + 0.5) / BUCKETS;
       ctx.fillStyle = `rgba(${GOLD[0]},${GOLD[1]},${GOLD[2]},${a.toFixed(3)})`;

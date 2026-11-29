@@ -7,7 +7,6 @@ import { generateStars } from '../../../lib/random';
 import ChapterHead from '../../ui/ChapterHead.astro';
 import FactCard from '../../ui/FactCard.astro';
 import Prose from '../../ui/Prose.astro';
-import Photo from '../../ui/Photo.astro';
 
 interface Props {
   entry: CollectionEntry<'chapters'>;
@@ -23,7 +22,7 @@ const stars = generateStars(90, 329).map((s) => ({
 const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#age`;
 ---
 
-<section id="marakanda" class="marakanda" data-scene="marakanda" aria-labelledby="marakanda-title">
+<section id="marakanda" class="marakanda" data-scene="marakanda" data-world="paper" aria-labelledby="marakanda-title">
   <figure class="scape" aria-hidden="true" data-scape>
     <svg class="layer l-sky" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" data-depth="0.04">
       {stars.map((s) => (
@@ -76,7 +75,6 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
         <FactCard lang={lang} id={f} />
       ))}
     </div>
-    <Photo lang={lang} id="afrasiab" class="photo-afrasiab" sizes="(min-width: 900px) 58vw, 100vw" />
   </div>
 </section>
 
@@ -106,10 +104,10 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
     opacity: 0.55;
   }
   .l-far {
-    fill: #1c2654;
+    fill: color-mix(in oklab, var(--fg) 12%, var(--bg));
   }
   .l-hill .fill {
-    fill: #223066;
+    fill: color-mix(in oklab, var(--fg) 22%, var(--bg));
   }
   .l-hill .crest {
     fill: none;
@@ -129,7 +127,7 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
     opacity: 0.6;
   }
   .l-front {
-    fill: var(--c-night-deep);
+    fill: color-mix(in oklab, var(--fg) 38%, var(--bg));
   }
   .content {
     display: grid;
@@ -164,16 +162,13 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
     font-size: var(--fs-small);
     padding: 0.35rem 0;
   }
-  /* Факты и фото холма — одна композиция: слева три даты, справа то, что от города осталось */
+  /* Три даты в ряд — от Александра до монголов */
   .evidence {
-    display: grid;
-    grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.9fr);
-    gap: var(--space-l);
-    align-items: start;
     padding: var(--space-l) var(--gutter) 0;
   }
   .facts {
     display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-m);
   }
   @media (max-width: 899px) {
@@ -181,9 +176,8 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
       grid-template-columns: 1fr;
       gap: var(--space-m);
     }
-    .evidence {
+    .facts {
       grid-template-columns: 1fr;
-      gap: var(--space-m);
     }
   }
   /* На телефоне — три слоя вместо пяти */

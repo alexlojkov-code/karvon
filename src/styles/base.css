@@ -37,7 +37,6 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    color-scheme: dark;
     background: var(--bg);
     scroll-padding-top: calc(var(--header-h) + 1rem);
     -webkit-tap-highlight-color: transparent;
@@ -60,6 +59,12 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+  }
+
+  /* Каждая глава живёт в своём мире: без JS красит себя сама, с JS наследует цвет <html> */
+  :where(main [data-world]) {
+    background-color: var(--bg);
+    color: var(--fg);
   }
 
   /* Сетка-подложка хроники: четыре колонки по всей странице */
@@ -160,7 +165,7 @@
 
   ::selection {
     background: var(--accent);
-    color: var(--c-night);
+    color: var(--bg);
   }
 
   /* Lenis — рекомендованные стили */

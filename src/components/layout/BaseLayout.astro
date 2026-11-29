@@ -6,6 +6,7 @@ import fsec800 from '../../assets/fonts/fsec-800.woff2?url';
 import fs400 from '../../assets/fonts/fs-400.woff2?url';
 import Header from './Header.astro';
 import SkipLink from './SkipLink.astro';
+import Cursor from './Cursor.astro';
 import { LANGS, type Lang } from '../../data/facts';
 import { LANG_NAMES } from '../../i18n/ui';
 import { localizedPath, t } from '../../i18n/utils';
@@ -33,7 +34,7 @@ const ogImage = abs(`${base.replace(/\/$/, '')}/og/${lang}.png`);
 ---
 
 <!doctype html>
-<html lang={LANG_NAMES[lang].htmlLang} dir="ltr">
+<html lang={LANG_NAMES[lang].htmlLang} dir="ltr" data-world="paper">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -44,6 +45,8 @@ const ogImage = abs(`${base.replace(/\/$/, '')}/og/${lang}.png`);
         d.classList.add('js');
         try {
           if (localStorage.getItem('karvon:motion') === 'off') d.classList.add('motion-off');
+          // Прелоадер — один раз за визит и не при переходе по ссылке на главу
+          if (sessionStorage.getItem('karvon:intro') || location.hash.length > 1) d.classList.add('intro-seen');
         } catch {
           // localStorage недоступен (приватный режим) — анимации остаются включёнными
         }
@@ -55,8 +58,8 @@ const ogImage = abs(`${base.replace(/\/$/, '')}/og/${lang}.png`);
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0f1636" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#eee6d5" data-theme-color />
+    <meta name="color-scheme" content="light dark" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     {!noindex &&
@@ -90,5 +93,6 @@ const ogImage = abs(`${base.replace(/\/$/, '')}/og/${lang}.png`);
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    {motion && <Cursor />}
   </body>
 </html>

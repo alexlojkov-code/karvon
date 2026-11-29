@@ -30,6 +30,7 @@ const ru = {
   'coords.samarkand': 'Самарканд',
   'coords.value': '39,65° с. ш. 66,96° в. д.',
   'prologue.meta': 'девять глав, около семи минут',
+  'pre.label': 'Караван собирается',
   'prologue.kicker': 'Пролог',
   'paper.legend': 'Легенда',
   'paper.historians': 'Что говорят историки',
@@ -45,7 +46,6 @@ const ru = {
   'notfound.home': 'Вернуться к началу',
   'sources.title': 'Источники',
   'back.home': 'К лонгриду',
-  'photo.credit': 'Фото',
 } as const;
 
 export type UiKey = keyof typeof ru;
@@ -72,6 +72,7 @@ const en: Record<UiKey, string> = {
   'coords.samarkand': 'Samarkand',
   'coords.value': '39.65° N 66.96° E',
   'prologue.meta': 'nine chapters, about seven minutes',
+  'pre.label': 'The caravan is gathering',
   'prologue.kicker': 'Prologue',
   'paper.legend': 'The legend',
   'paper.historians': 'What historians say',
@@ -87,7 +88,6 @@ const en: Record<UiKey, string> = {
   'notfound.home': 'Back to the start',
   'sources.title': 'Sources',
   'back.home': 'To the long read',
-  'photo.credit': 'Photo',
 };
 
 const uz: Record<UiKey, string> = {
@@ -112,6 +112,7 @@ const uz: Record<UiKey, string> = {
   'coords.samarkand': 'Samarqand',
   'coords.value': '39,65° sh. k. 66,96° sh. u.',
   'prologue.meta': 'toʻqqiz bob, taxminan yetti daqiqa',
+  'pre.label': 'Karvon yigʻilmoqda',
   'prologue.kicker': 'Muqaddima',
   'paper.legend': 'Rivoyat',
   'paper.historians': 'Tarixchilar nima deydi',
@@ -127,7 +128,6 @@ const uz: Record<UiKey, string> = {
   'notfound.home': 'Boshiga qaytish',
   'sources.title': 'Manbalar',
   'back.home': 'Hikoyaga qaytish',
-  'photo.credit': 'Surat',
 };
 
 export const ui: Record<Lang, Record<UiKey, string>> = { ru, en, uz };

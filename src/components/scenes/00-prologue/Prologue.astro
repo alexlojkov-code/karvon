@@ -22,9 +22,28 @@ const orn = generateGirih({
   circular: true,
   ringStep: 30,
 });
+
+// Слово-знак: латиница — узбекское написание «Карвон»; «О» заменяет звезда-хатам.
+// null — гнездо звезды, 'br' — перенос на телефоне (KAR / V✦N)
+const WORD = ['K', 'A', 'R', 'br', 'V', null, 'N'] as const;
+const STAR =
+  'M0.92 0.38L0.66 0L0.92 -0.38L0.47 -0.47L0.38 -0.92L0 -0.66L-0.38 -0.92L-0.47 -0.47L-0.92 -0.38L-0.66 0L-0.92 0.38L-0.47 0.47L-0.38 0.92L0 0.66L0.38 0.92L0.47 0.47Z';
+const CORE = 'M0.39 0.16L0.16 0.39L-0.16 0.39L-0.39 0.16L-0.39 -0.16L-0.16 -0.39L0.16 -0.39L0.39 -0.16Z';
 ---
 
-<section id="prologue" class="prologue" data-scene="prologue" aria-labelledby="prologue-title">
+<section id="prologue" class="prologue" data-scene="prologue" data-world="paper" aria-labelledby="prologue-title">
+  <!-- Прелоадер: ночь, золотая звезда и счётчик; уходит шторкой вверх и открывает бумагу -->
+  <div class="pre" data-pre aria-hidden="true">
+    <span class="pre-label">({t(lang, 'pre.label')})</span>
+    <span class="pre-count tabular" data-count>
+      000
+    </span>
+  </div>
+  <svg class="pre-star" viewBox="-1 -1 2 2" data-pre-star aria-hidden="true">
+    <path d={STAR}></path>
+    <path class="core" d={CORE}></path>
+  </svg>
+
   <div class="stage">
     <Ornament orn={orn} class="orn" />
     <p class="frame frame--tl tabular">
@@ -33,19 +52,41 @@ const orn = generateGirih({
       {t(lang, 'coords.value')}
     </p>
     <p class="frame frame--tr">
-      {entry.data.short}
+      ({entry.data.short})
       <br />
       {t(lang, 'prologue.meta')}
     </p>
   </div>
   <h1 id="prologue-title" class="title" aria-label={`${entry.data.title}. ${entry.data.labels.subtitle}`}>
-    <span class="w1" data-split>
-      {entry.data.title}
+    <span class="word" data-word aria-hidden="true">
+      {WORD.map((c) =>
+        c === 'br' ? (
+          <span class="br" />
+        ) : c ? (
+          <span class="mask">
+            <span class="ch">{c}</span>
+          </span>
+        ) : (
+          <span class="slot" data-slot>
+            <svg class="slot-star" viewBox="-1 -1 2 2" data-slot-star>
+              <path d={STAR} />
+              <path class="core" d={CORE} />
+            </svg>
+            <canvas class="slot-gl" data-gl />
+          </span>
+        ),
+      )}
     </span>
-    <span class="w2">{entry.data.labels.subtitle}</span>
+    <span class="w2" aria-hidden="true">
+      <span class="mask">
+        <span class="w2-in" data-w2>
+          {entry.data.labels.subtitle}
+        </span>
+      </span>
+    </span>
   </h1>
   <canvas class="sand" aria-hidden="true" data-sand></canvas>
-  <div class="foot">
+  <div class="foot" data-foot>
     <div class="lead">
       <Content />
     </div>
@@ -80,19 +121,17 @@ const orn = generateGirih({
   .stage :global(.orn) {
     position: absolute;
     left: 50%;
-    top: 46%;
-    width: min(96svh, 96vw);
+    top: 50%;
+    width: min(92svh, 92vw);
     translate: -50% -50%;
     z-index: -1;
   }
   .frame {
     position: absolute;
     top: var(--space-s);
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    padding: 0.3rem 0.65rem;
-    font-size: var(--fs-micro);
-    line-height: 1.4;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    line-height: 1.45;
     max-width: none;
   }
   .frame--tl {
@@ -102,51 +141,175 @@ const orn = generateGirih({
     right: 0;
     text-align: right;
   }
+
+  /* Слово на всю ширину. Размер подгоняет скрипт; CSS задаёт почти тот же — без сдвига макета и без JS */
   .title {
-    font-size: var(--fs-hero);
     position: relative;
+    margin-inline: -0.04em;
   }
-  .title span {
-    display: block;
+  .word {
+    display: inline-flex;
+    align-items: flex-end;
+    font: 800 calc((100vw - 2 * var(--gutter)) * 0.31) / 0.8 var(--font-display);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .mask {
+    display: inline-block;
+    overflow: clip;
+    padding-bottom: 0.02em;
+  }
+  .ch {
+    display: inline-block;
+  }
+  .slot {
+    position: relative;
+    display: inline-block;
+    width: 0.66em;
+    height: 0.74em;
+    align-self: center;
+    margin-inline: 0.01em;
+  }
+  .slot-star {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .slot-star,
+  .pre-star {
+    fill: var(--c-gold);
+    stroke: var(--c-gold-ink);
+    stroke-width: 0.03;
+    stroke-linejoin: round;
+  }
+  .slot-star .core,
+  .pre-star .core {
+    fill: var(--c-turquoise);
+    stroke: none;
+  }
+  /* 3D-канва чуть больше гнезда: звезде есть куда наклониться */
+  .slot-gl {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 160%;
+    height: 160%;
+    max-width: none;
+    translate: -50% -50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .br {
+    display: none;
   }
   .w2 {
-    font-weight: 300;
-    font-size: 0.56em;
-    text-align: right;
-    margin-top: -0.04em;
+    display: flex;
+    justify-content: flex-end;
+    font: 300 clamp(1.75rem, 4.4vw, 5.25rem) / 1 var(--font-display);
+    text-transform: none;
+    letter-spacing: 0;
+    margin-top: 0.15em;
   }
+  .w2-in {
+    display: inline-block;
+  }
+
   .foot {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     gap: var(--space-m);
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line-strong);
     padding-top: var(--space-s);
-    margin-top: var(--space-s);
+    margin-top: var(--space-m);
   }
   .lead {
     max-width: 40ch;
-    font-size: var(--fs-body);
+    font-size: var(--fs-lead);
+    line-height: 1.45;
   }
+
+  /* Прелоадер и летящая звезда видны только с JS, с включённым движением и один раз за визит */
+  .pre,
+  .pre-star {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.motion-off):not(.intro-seen):not(.motion-fallback)) .pre {
+      display: grid;
+    }
+    :global(html.js:not(.motion-off):not(.intro-seen):not(.motion-fallback)) .pre-star {
+      display: block;
+    }
+    :global(html.js:not(.motion-off):not(.intro-seen):not(.motion-fallback)) .slot-star {
+      visibility: hidden;
+    }
+  }
+  .pre {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    align-content: end;
+    justify-items: center;
+    gap: 0.5rem;
+    padding-bottom: 7svh;
+    background: var(--c-night);
+    color: var(--c-ash);
+    pointer-events: none;
+  }
+  .pre-label {
+    font-size: var(--fs-small);
+    color: var(--c-ash-dim);
+  }
+  .pre-count {
+    font: 800 clamp(3rem, 7vw, 6rem) / 1 var(--font-display);
+    letter-spacing: 0.02em;
+  }
+  .pre-star {
+    position: fixed;
+    left: 50%;
+    top: 44%;
+    z-index: calc(var(--z-overlay) + 1);
+    width: min(30vw, 38svh);
+    height: min(30vw, 38svh);
+    margin: calc(min(30vw, 38svh) / -2) 0 0 calc(min(30vw, 38svh) / -2);
+    overflow: visible;
+    pointer-events: none;
+  }
+
   @media (max-width: 767px) {
+    .stage {
+      min-height: 3.25rem;
+    }
     .frame--tr {
       display: none;
     }
     .stage :global(.orn) {
       width: 150vw;
-      top: 50%;
     }
-    .title {
-      font-size: clamp(4rem, 29vw, 8rem);
+    /* KAR / V✦N — две строки, буквы вдвое крупнее */
+    .word {
+      flex-wrap: wrap;
+      font-size: calc((100vw - 2 * var(--gutter)) * 0.6);
+      row-gap: 0.04em;
+    }
+    .br {
+      display: block;
+      flex-basis: 100%;
+      height: 0;
     }
     .w2 {
-      text-align: left;
-      font-size: 0.42em;
-      margin-top: 0.05em;
+      justify-content: flex-start;
+      font-size: clamp(1.75rem, 9vw, 3rem);
     }
     .foot {
       flex-direction: column;
       align-items: flex-start;
+    }
+    .pre-star {
+      width: 44vw;
+      height: 44vw;
+      margin: -22vw 0 0 -22vw;
     }
   }
 

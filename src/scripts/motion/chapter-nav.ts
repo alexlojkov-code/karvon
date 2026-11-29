@@ -17,6 +17,7 @@ export function initChapterNav(lenis: Lenis | null): () => void {
   const setCurrent = (id: string) => {
     if (id === current) return;
     current = id;
+    document.documentElement.dataset.chapter = id;
     for (const a of links) {
       if (a.dataset.chapterLink === id) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');

@@ -35,6 +35,11 @@ const { lang, chapters } = Astro.props;
       top: 50%;
       transform: translateY(-50%);
       z-index: var(--z-nav);
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+    /* На первом экране навигация не спорит со словом KARV✦N: проявляется при наведении и по фокусу */
+    :global(html[data-chapter='prologue']) .chapter-nav:not(:hover):not(:focus-within) {
+      opacity: 0;
     }
   }
   ol {

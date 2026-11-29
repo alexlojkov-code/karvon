@@ -13,26 +13,30 @@ const { lang, id, order, title } = Astro.props;
 
 <header class="chapter-head">
   <p class="kicker tabular">
-    {t(lang, 'nav.chapter')} {order}
+    ({t(lang, 'nav.chapter')} {String(order).padStart(2, '0')})
   </p>
-  <h2 id={`${id}-title`}>{title}</h2>
+  <h2 id={`${id}-title`} data-head>
+    {title}
+  </h2>
 </header>
 
 <style>
   .chapter-head {
+    container-type: inline-size;
     display: grid;
     gap: var(--space-s);
     margin-bottom: var(--space-m);
   }
   .kicker {
-    justify-self: start;
-    border: 1px solid var(--accent);
     color: var(--accent);
-    padding: 0.2rem 0.6rem;
-    font-size: var(--fs-micro);
+    font-size: var(--fs-small);
     line-height: 1.4;
   }
+  /* Заголовок главы — главный типографический жест страницы: крупно, плотно, во всю колонку */
   h2 {
-    font-size: var(--fs-h2);
+    /* размер от ширины колонки, а не экрана: самое длинное слово (9 букв) всегда помещается */
+    font-size: clamp(2.75rem, 17cqi, 13.5rem);
+    line-height: 0.84;
+    letter-spacing: -0.015em;
   }
 </style>

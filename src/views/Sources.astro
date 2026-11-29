@@ -30,7 +30,6 @@ const copy = {
     lead: 'Каждая дата и цифра на сайте взята из реестра фактов. Здесь — полные формулировки и ссылки на источники. Спорные факты помечены и объяснены.',
     accessed: 'просмотрено',
     credits: 'Изображения, шрифты и данные',
-    tinted: 'Фотографии тонированы в палитру сайта; изменённые версии распространяются на условиях исходных лицензий.',
     code: 'Код сайта открыт и опубликован на GitHub.',
     disputedNote: 'Почему спорно',
   },
@@ -38,7 +37,6 @@ const copy = {
     lead: 'Every date and figure on the site comes from a fact registry. Here are the full statements with links to their sources. Disputed facts are marked and explained.',
     accessed: 'accessed',
     credits: 'Images, fonts and data',
-    tinted: 'Photographs are tinted to the site palette; the modified versions are shared under the original licences.',
     code: 'The site’s code is open and published on GitHub.',
     disputedNote: 'Why it is disputed',
   },
@@ -46,8 +44,6 @@ const copy = {
     lead: 'Saytdagi har bir sana va raqam faktlar reyestridan olingan. Bu yerda — toʻliq bayonlar va manbalarga havolalar. Bahsli faktlar belgilangan va izohlangan.',
     accessed: 'koʻrilgan',
     credits: 'Tasvirlar, shriftlar va maʼlumotlar',
-    tinted:
-      'Suratlar sayt palitrasiga moslab tuslangan; oʻzgartirilgan nusxalar asl litsenziyalar asosida tarqatiladi.',
     code: 'Sayt kodi ochiq va GitHub’da eʼlon qilingan.',
     disputedNote: 'Nega bahsli',
   },
@@ -104,18 +100,6 @@ const fact = (id: FactId): Fact => FACTS[id];
     <section id="credits" class="group" aria-labelledby="credits-title" tabindex="-1">
       <h2 id="credits-title">{copy.credits}</h2>
       <ul class="credits">
-        {credits.photos.map((p) => (
-          <li>
-            <span>{p.caption[lang]}</span> — {p.author},{' '}
-            <a href={p.licenseUrl} rel="noopener license">
-              {p.license}
-            </a>
-            ,{' '}
-            <a href={p.sourceUrl} rel="noopener">
-              Wikimedia Commons
-            </a>
-          </li>
-        ))}
         {[...credits.fonts, ...credits.data].map((c) => (
           <li>
             <span>{c.name}</span> — {c.author},{' '}
@@ -129,7 +113,6 @@ const fact = (id: FactId): Fact => FACTS[id];
           </li>
         ))}
       </ul>
-      <p class="small">{copy.tinted}</p>
       <p class="small">{copy.code}</p>
     </section>
   </article>

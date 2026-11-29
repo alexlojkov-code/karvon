@@ -19,7 +19,7 @@ const name = (id: string) => CITIES.find((c) => c.id === id)?.name[lang] ?? id;
 const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
 ---
 
-<section id="road" class="road" data-scene="road" aria-labelledby="road-title">
+<section id="road" class="road" data-scene="road" data-world="night" aria-labelledby="road-title">
   <div class="intro">
     <ChapterHead lang={lang} id="road" order={entry.data.order} title={entry.data.title} />
     <Prose>

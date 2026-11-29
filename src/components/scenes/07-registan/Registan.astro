@@ -31,7 +31,7 @@ const stars = generateStars(420, 1660).map((s) => ({
 }));
 ---
 
-<section id="registan" class="registan" data-scene="registan" aria-labelledby="registan-title">
+<section id="registan" class="registan" data-scene="registan" data-world="paper" aria-labelledby="registan-title">
   <div class="intro">
     <ChapterHead lang={lang} id="registan" order={entry.data.order} title={entry.data.title} />
     <Prose>
@@ -134,7 +134,7 @@ const stars = generateStars(420, 1660).map((s) => ({
     font: 800 clamp(3.5rem, 8vw, 8rem) / 1 var(--font-display);
     color: var(--accent);
     max-width: none;
-    text-shadow: 0 2px 24px rgb(6 9 23 / 0.55);
+    text-shadow: 0 2px 24px color-mix(in oklab, var(--bg) 70%, transparent);
   }
   .row {
     display: grid;

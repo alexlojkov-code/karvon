@@ -20,7 +20,7 @@ const tabs = [
 ];
 ---
 
-<section id="paper" class="paper" data-scene="paper" aria-labelledby="paper-title">
+<section id="paper" class="paper" data-scene="paper" data-world="paper" aria-labelledby="paper-title">
   <div class="intro">
     <ChapterHead lang={lang} id="paper" order={entry.data.order} title={entry.data.title} />
     <Prose>
@@ -116,12 +116,15 @@ const tabs = [
     position: relative;
     display: grid;
     gap: var(--space-m);
-    background: var(--c-sand);
+    background: #f7f1e4;
     color: var(--c-ink);
     padding: clamp(1.5rem, 4vw, 3.5rem);
     min-height: clamp(18rem, 46svh, 28rem);
     isolation: isolate;
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--c-sand) 60%, transparent);
+    /* лист лежит на бумаге страницы: тонкий край и мягкая тень снизу */
+    box-shadow:
+      0 0 0 1px rgb(20 18 28 / 0.08),
+      0 28px 50px -30px rgb(20 18 28 / 0.45);
   }
   .fibers {
     position: absolute;

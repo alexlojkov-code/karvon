@@ -1,5 +1,27 @@
 @layer tokens, base, layout, components, utilities;
 
+/* Цветовые токены как типизированные свойства — чтобы смена мира плавно переливалась */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #eee6d5;
+}
+@property --bg-raised {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e3d8c2;
+}
+@property --fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #14121c;
+}
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7a5612;
+}
+
 @layer tokens {
   :root {
     /* Палитра «Хроника» (ADR 0001): ночной лазурит, пепел, золото */
@@ -15,17 +37,10 @@
     --c-lapis: #1d3f8a;
     --c-clay: #b4553c;
     --c-sand: #f4ecdd;
-    --c-ink: #1c1a17;
-
-    /* Семантические токены — их перекрашивает сцена Регистана */
-    --bg: var(--c-night);
-    --bg-raised: var(--c-night-2);
-    --fg: var(--c-ash);
-    --muted: var(--c-ash-dim);
-    --accent: var(--c-gold);
-    --glaze: var(--c-turquoise-hi);
-    --line: color-mix(in oklab, var(--fg) 16%, transparent);
-    --line-strong: color-mix(in oklab, var(--fg) 32%, transparent);
+    --c-ink: #14121c;
+    --c-paper: #eee6d5;
+    --c-paper-2: #e3d8c2;
+    --c-gold-ink: #7a5612; /* золото для текста на бумаге: контраст ≥ 4,5:1 */
 
     /* Типографика */
     --font-display: 'Fira Sans Extra Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif-condensed, sans-serif;
@@ -61,10 +76,48 @@
     --z-overlay: 100;
   }
 
-  /* Ночь после Регистана, когда анимации выключены (сцена переключает класс на границе) */
-  :root.palette-night {
-    --bg: var(--c-night-deep);
-    --bg-raised: #0d1233;
-    --accent: var(--c-gold-hi);
+  /* Два мира лонгрида (ADR 0004): бумага днём и ночной лазурит.
+     Без JS каждая глава красит себя сама; с JS мир переключается на <html>, и фон переливается. */
+  :root,
+  [data-world='paper'] {
+    --bg: var(--c-paper);
+    --bg-raised: var(--c-paper-2);
+    --fg: var(--c-ink);
+    --accent: var(--c-gold-ink);
+    --glaze: #12767b;
+    color-scheme: light;
+  }
+  [data-world='night'] {
+    --bg: var(--c-night);
+    --bg-raised: var(--c-night-2);
+    --fg: var(--c-ash);
+    --accent: var(--c-gold);
+    --glaze: var(--c-turquoise-hi);
+    color-scheme: dark;
+  }
+  /* Производные токены пересчитываются там, где объявлен мир */
+  :root,
+  [data-world] {
+    --muted: color-mix(in oklab, var(--fg) 70%, var(--bg));
+    --line: color-mix(in oklab, var(--fg) 16%, transparent);
+    --line-strong: color-mix(in oklab, var(--fg) 32%, transparent);
+  }
+  /* С JS главы наследуют мир от <html> */
+  :root.js main [data-world] {
+    --bg: inherit;
+    --bg-raised: inherit;
+    --fg: inherit;
+    --accent: inherit;
+    --glaze: inherit;
+    color-scheme: inherit;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not(.motion-off) {
+      transition:
+        --bg 0.9s var(--ease-out),
+        --bg-raised 0.9s var(--ease-out),
+        --fg 0.9s var(--ease-out),
+        --accent 0.9s var(--ease-out);
+    }
   }
 }

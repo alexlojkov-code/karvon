@@ -7,9 +7,25 @@ const START = 1417; // ulugbek-madrasa
 const END = 1660; // tilya-kori
 const PHASE1 = 0.6; // доля таймлайна на постройку ансамбля
 
-// Семантические токены страницы: вечер → глубокая ночь. Контраст текста ≥ 4,5:1 на всём пути.
-const DUSK = { '--bg': '#0f1636', '--bg-raised': '#18214a', '--accent': '#c99a2e' };
-const NIGHT = { '--bg': '#060917', '--bg-raised': '#0d1233', '--accent': '#e2b44a' };
+// Токены страницы: дневная бумага → глубокая ночь. Цвет текста перескакивает,
+// когда фон темнеет до середины — так контраст не проседает ниже 4,5:1.
+const DAY = { bg: '#eee6d5', raised: '#e3d8c2', accent: '#7a5612' };
+const NIGHT = { bg: '#060917', raised: '#0d1233', accent: '#e2b44a' };
+const PROPS = ['--bg', '--bg-raised', '--fg', '--accent'] as const;
+const mixPalette = gsap.utils.interpolate(DAY, NIGHT);
+
+/** Пишет палитру на <html>; на нуле убирает её — дальше снова правит мир главы */
+function applyPalette(html: HTMLElement, t: number): void {
+  if (t <= 0.001) {
+    for (const p of PROPS) html.style.removeProperty(p);
+    return;
+  }
+  const c = mixPalette(t);
+  html.style.setProperty('--bg', c.bg);
+  html.style.setProperty('--bg-raised', c.raised);
+  html.style.setProperty('--accent', c.accent);
+  html.style.setProperty('--fg', t < 0.55 ? '#14121c' : '#ddd7c9');
+}
 
 const yearToTime = (y: number) => ((y - START) / (END - START)) * PHASE1;
 
@@ -81,13 +97,12 @@ export const registan: Scene = {
         { opacity: 1, duration: 0.15 },
         PHASE1 + 0.25,
       );
-      tl.fromTo(html, DUSK, { ...NIGHT, duration: 0.3 }, PHASE1 + 0.08);
+      const pal = { t: 0 };
+      tl.to(pal, { t: 1, duration: 0.3, onUpdate: () => applyPalette(html, pal.t) }, PHASE1 + 0.08);
       expose(tl);
 
-      // Палитра — свойство всей страницы: при откате сцены возвращаем дневные токены
-      return () => {
-        gsap.set(html, { clearProps: '--bg,--bg-raised,--accent' });
-      };
+      // Палитра — свойство всей страницы: при откате сцены возвращаем токены мира
+      return () => applyPalette(html, 0);
     });
     return () => {};
   },
@@ -106,11 +121,11 @@ export const registan: Scene = {
       trigger: root,
       start: 'top 50%',
       end: 'max',
-      onToggle: (self) => html.classList.toggle('palette-night', self.isActive),
+      onToggle: (self) => applyPalette(html, self.isActive ? 1 : 0),
     });
     return () => {
       st.kill();
-      html.classList.remove('palette-night');
+      applyPalette(html, 0);
     };
   },
 };

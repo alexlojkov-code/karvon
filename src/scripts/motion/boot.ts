@@ -6,6 +6,9 @@ import { SplitText } from 'gsap/SplitText';
 import { initScenes, type RunningScenes } from './registry';
 import { createSmoothScroll, type SmoothScroll } from './lenis';
 import { initChapterNav } from './chapter-nav';
+import { initWorlds } from './world';
+import { initReveals } from './reveal';
+import { initCursor } from './cursor';
 import { hasFinePointer, motionEnabled, motionOffByUser, onReducedMotionChange, setMotionByUser } from './prefs';
 import { isDebug, mountDebug } from './debug';
 import type { Scene, SceneId } from './types';
@@ -17,6 +20,8 @@ interface Running {
   scenes: RunningScenes;
   smooth: SmoothScroll | null;
   nav: () => void;
+  worlds: () => void;
+  extras: (() => void)[];
 }
 
 export async function boot(scenes: readonly Scene[]): Promise<void> {
@@ -102,12 +107,18 @@ function start(scenes: readonly Scene[], debug: boolean): Running {
   const smooth = motion && hasFinePointer() ? createSmoothScroll() : null;
   const running = initScenes(scenes, { motion, debug });
   const nav = initChapterNav(smooth?.lenis ?? null);
+  const extras: (() => void)[] = [];
+  if (motion) extras.push(initReveals());
+  if (motion && hasFinePointer()) extras.push(initCursor());
+  const worlds = initWorlds();
   ScrollTrigger.refresh();
-  return { scenes: running, smooth, nav };
+  return { scenes: running, smooth, nav, worlds, extras };
 }
 
 function stop(r: Running): void {
   r.nav();
+  r.worlds();
+  r.extras.splice(0).forEach((fn) => fn());
   r.scenes.revert();
   r.smooth?.destroy();
   ScrollTrigger.getAll().forEach((t) => t.kill());

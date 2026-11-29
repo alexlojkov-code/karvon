@@ -21,10 +21,15 @@ export function createSmoothScroll(): SmoothScroll {
   const tick = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);
+  // Pin-spacer'ы меняют высоту страницы после создания Lenis: без пересчёта его предел
+  // прокрутки устаревает, и переход к дальней главе недоезжает
+  const onRefresh = () => lenis.resize();
+  ScrollTrigger.addEventListener('refresh', onRefresh);
   current = lenis;
   return {
     lenis,
     destroy() {
+      ScrollTrigger.removeEventListener('refresh', onRefresh);
       gsap.ticker.remove(tick);
       gsap.ticker.lagSmoothing(500, 33);
       lenis.destroy();
