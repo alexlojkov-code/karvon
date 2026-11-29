@@ -234,30 +234,76 @@ async function boot() {
     );
   }
 
-  // 5. Курсор: точка ведёт, кольцо догоняет; над [data-cursor] кольцо растёт и подписывается
+  // 5. Курсор: золотая звезда крутится от скорости движения, за ней — хвост песчинок;
+  //    над [data-cursor] вокруг неё раскрывается вращающаяся печать с подписью
   if (fine && !reduce) {
-    const dot = $('[data-cursor-dot]');
-    const ring = $('[data-cursor-ring]');
+    const star = $('[data-cursor-star]');
+    const seal = $('[data-cursor-seal]');
     const label = $('[data-cursor-label]');
-    const dx = gsap.quickTo(dot, 'x', { duration: 0.12, ease: 'power3' });
-    const dyq = gsap.quickTo(dot, 'y', { duration: 0.12, ease: 'power3' });
-    const rx = gsap.quickTo(ring, 'x', { duration: 0.5, ease: 'power3' });
-    const ry = gsap.quickTo(ring, 'y', { duration: 0.5, ease: 'power3' });
-    addEventListener('pointermove', (e) => {
-      dx(e.clientX);
-      dyq(e.clientY);
-      rx(e.clientX);
-      ry(e.clientY);
+    const grains = $$('[data-grain]');
+    const follow = (el: HTMLElement, duration: number) => ({
+      x: gsap.quickTo(el, 'x', { duration, ease: 'power3' }),
+      y: gsap.quickTo(el, 'y', { duration, ease: 'power3' }),
     });
+    const sx = follow(star, 0.14);
+    const se = follow(seal, 0.32);
+    const tail = grains.map((g, i) => follow(g, 0.2 + i * 0.07));
+    const spinTo = gsap.quickTo(star, 'rotation', { duration: 0.7, ease: 'power3.out' });
+    const sealSpin = gsap.to('[data-seal-spin]', {
+      rotation: 360,
+      duration: 12,
+      ease: 'none',
+      repeat: -1,
+      paused: true,
+    });
+
+    let angle = 0;
+    let lx = 0;
+    let ly = 0;
+    addEventListener('pointermove', (e) => {
+      const speed = Math.hypot(e.clientX - lx, e.clientY - ly);
+      lx = e.clientX;
+      ly = e.clientY;
+      // чем быстрее движение, тем быстрее оборот; направление — по горизонтали
+      angle += Math.min(speed, 80) * 0.9 * (e.movementX < 0 ? -1 : 1);
+      spinTo(angle);
+      sx.x(e.clientX);
+      sx.y(e.clientY);
+      se.x(e.clientX);
+      se.y(e.clientY);
+      for (const t of tail) {
+        t.x(e.clientX);
+        t.y(e.clientY);
+      }
+    });
+    addEventListener('pointerdown', () => gsap.to(star, { scale: 0.72, duration: 0.12, ease: 'power2.out' }));
+    addEventListener('pointerup', () => gsap.to(star, { scale: 1, duration: 0.4, ease: 'back.out(3)' }));
+    document.documentElement.addEventListener('pointerleave', () =>
+      gsap.to('.cursor', { autoAlpha: 0, duration: 0.2 }),
+    );
+    document.documentElement.addEventListener('pointerenter', () =>
+      gsap.to('.cursor', { autoAlpha: 1, duration: 0.2 }),
+    );
+
     for (const el of $$('[data-cursor]')) {
       el.addEventListener('pointerenter', () => {
-        label.textContent = el.dataset.cursor ?? '';
-        gsap.to(ring, { scale: 3.4, duration: 0.45, ease: 'power3.out' });
-        gsap.to(label, { autoAlpha: 1, duration: 0.25 });
+        const word = (el.dataset.cursor ?? '').toUpperCase();
+        label.textContent = `${word} ✦ ${word} ✦ ${word} ✦ `;
+        sealSpin.play();
+        gsap.to(seal, { scale: 1, opacity: 1, duration: 0.55, ease: 'expo.out' });
+        gsap.to(star, { scale: 1.35, duration: 0.45, ease: 'expo.out' });
+        gsap.to(grains, { opacity: 0, duration: 0.2 });
       });
       el.addEventListener('pointerleave', () => {
-        gsap.to(ring, { scale: 1, duration: 0.45, ease: 'power3.out' });
-        gsap.to(label, { autoAlpha: 0, duration: 0.2 });
+        gsap.to(seal, {
+          scale: 0.3,
+          opacity: 0,
+          duration: 0.35,
+          ease: 'power3.in',
+          onComplete: () => void sealSpin.pause(),
+        });
+        gsap.to(star, { scale: 1, duration: 0.35, ease: 'power3.out' });
+        gsap.to(grains, { opacity: (i: number) => 0.95 - i * 0.12, duration: 0.3 });
       });
     }
     html.classList.add('aw-cursor');
