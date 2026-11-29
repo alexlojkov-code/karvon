@@ -1,0 +1,56 @@
+---
+import type { Lang } from '../../data/facts';
+import { localizedPath, t } from '../../i18n/utils';
+import { GITHUB_URL } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<footer class="site-footer">
+  <p class="note">{t(lang, 'footer.note')}</p>
+  <ul>
+    <li>
+      <a href={localizedPath(lang, '/sources/', base)}>{t(lang, 'footer.sources')}</a>
+    </li>
+    <li>
+      <a href={localizedPath(lang, '/about/', base)}>{t(lang, 'footer.about')}</a>
+    </li>
+    <li>
+      <a href={GITHUB_URL} rel="noopener">
+        {t(lang, 'footer.github')}
+      </a>
+    </li>
+  </ul>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-s) var(--space-m);
+    padding: var(--space-m) var(--gutter) calc(var(--space-m) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--fs-small);
+    background: var(--bg);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-m);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    color: var(--fg);
+  }
+</style>

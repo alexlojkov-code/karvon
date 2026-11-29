@@ -1,0 +1,38 @@
+---
+import type { Lang } from '../../data/facts';
+import { t } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  id: string;
+  order: number;
+  title: string;
+}
+const { lang, id, order, title } = Astro.props;
+---
+
+<header class="chapter-head">
+  <p class="kicker tabular">
+    {t(lang, 'nav.chapter')} {order}
+  </p>
+  <h2 id={`${id}-title`}>{title}</h2>
+</header>
+
+<style>
+  .chapter-head {
+    display: grid;
+    gap: var(--space-s);
+    margin-bottom: var(--space-m);
+  }
+  .kicker {
+    justify-self: start;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 0.2rem 0.6rem;
+    font-size: var(--fs-micro);
+    line-height: 1.4;
+  }
+  h2 {
+    font-size: var(--fs-h2);
+  }
+</style>

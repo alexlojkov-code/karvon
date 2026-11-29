@@ -1,0 +1,42 @@
+---
+import type { Lang } from '../../data/facts';
+import { t } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<button class="motion-toggle js-only" type="button" aria-pressed="true" data-motion-toggle>
+  <span class="on">{t(lang, 'motion.on')}</span>
+  <span class="off">{t(lang, 'motion.off')}</span>
+</button>
+
+<style>
+  .motion-toggle {
+    background: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .motion-toggle:hover {
+    border-color: var(--accent);
+  }
+  .off {
+    display: none;
+  }
+  :global(html.motion-off) .on {
+    display: none;
+  }
+  :global(html.motion-off) .off {
+    display: inline;
+  }
+  @media (max-width: 420px) {
+    .motion-toggle {
+      padding: 0.4rem 0.5rem;
+    }
+  }
+</style>

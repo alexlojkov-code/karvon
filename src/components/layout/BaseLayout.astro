@@ -1,0 +1,96 @@
+---
+import '../../styles/tokens.css';
+import '../../styles/base.css';
+import '../../styles/utilities.css';
+import fsec800 from '../../assets/fonts/fsec-800.woff2?url';
+import fs400 from '../../assets/fonts/fs-400.woff2?url';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import SkipLink from './SkipLink.astro';
+import { LANGS, type Lang } from '../../data/facts';
+import { LANG_NAMES } from '../../i18n/ui';
+import { localizedPath, t } from '../../i18n/utils';
+import type { NavChapter } from './types';
+
+interface Props {
+  lang: Lang;
+  /** Путь страницы без языкового префикса: «/», «/about/» */
+  path: string;
+  title: string;
+  description: string;
+  chapters?: NavChapter[];
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+  /** Показывать кнопку анимаций (только на лонгриде) */
+  motion?: boolean;
+}
+
+const { lang, path, title, description, chapters, jsonLd, noindex = false, motion = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const site = Astro.site ?? new URL('https://karvon-uz.vercel.app');
+const abs = (p: string) => new URL(p, site).href;
+const canonical = abs(localizedPath(lang, path, base));
+const ogImage = abs(`${base.replace(/\/$/, '')}/og/${lang}.png`);
+---
+
+<!doctype html>
+<html lang={LANG_NAMES[lang].htmlLang} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      // До первой отрисовки: отмечаем, что JS работает, и читаем выбор «Анимации: выкл».
+      (function () {
+        const d = document.documentElement;
+        d.classList.add('js');
+        try {
+          if (localStorage.getItem('karvon:motion') === 'off') d.classList.add('motion-off');
+        } catch {
+          // localStorage недоступен (приватный режим) — анимации остаются включёнными
+        }
+        // Страховка: если скрипты не стартовали за 5 с, показываем всё в финальном состоянии
+        setTimeout(function () {
+          if (!d.classList.contains('motion-ready')) d.classList.add('motion-fallback');
+        }, 5000);
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0f1636" />
+    <meta name="color-scheme" content="dark" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {!noindex &&
+      LANGS.map((l) => (
+        <link rel="alternate" hreflang={LANG_NAMES[l].htmlLang} href={abs(localizedPath(l, path, base))} />
+      ))}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={abs(localizedPath('ru', path, base))} />}
+    <link rel="icon" type="image/svg+xml" href={`${base.replace(/\/$/, '')}/favicon.svg`} />
+    <link rel="sitemap" href={`${base.replace(/\/$/, '')}/sitemap-index.xml`} />
+    <link rel="preload" href={fsec800} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fs400} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Karvon" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={LANG_NAMES[lang].ogLocale} />
+    {LANGS.filter((l) => l !== lang).map((l) => (
+      <meta property="og:locale:alternate" content={LANG_NAMES[l].ogLocale} />
+    ))}
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body data-lang={lang}>
+    <SkipLink label={t(lang, 'skip.toContent')} />
+    <Header lang={lang} path={path} chapters={chapters} motion={motion} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

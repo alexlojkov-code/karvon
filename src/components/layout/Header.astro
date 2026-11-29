@@ -1,0 +1,152 @@
+---
+import type { Lang } from '../../data/facts';
+import { localizedPath, t } from '../../i18n/utils';
+import LangSwitch from './LangSwitch.astro';
+import MotionToggle from './MotionToggle.astro';
+import ChapterNav from './ChapterNav.astro';
+import type { NavChapter } from './types';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  chapters?: NavChapter[] | undefined;
+  motion: boolean;
+}
+const { lang, path, chapters, motion } = Astro.props;
+const home = localizedPath(lang, '/', import.meta.env.BASE_URL);
+---
+
+<header class="site-header" data-header>
+  <a class="logo" href={home}>
+    Karvon
+  </a>
+  <div class="tools">
+    {chapters && (
+      <details class="chapter-menu" data-chapter-menu>
+        <summary>{t(lang, 'nav.chapters')}</summary>
+        <nav aria-label={t(lang, 'nav.chaptersLabel')}>
+          <ol>
+            {chapters.map((c) => (
+              <li>
+                <a href={`#${c.id}`} data-chapter-link={c.id}>
+                  <span class="num tabular">{String(c.order).padStart(2, '0')}</span>
+                  {c.short}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </details>
+    )}
+    <LangSwitch lang={lang} path={path} />
+    {motion && <MotionToggle lang={lang} />}
+  </div>
+  {chapters && (
+    <div class="progress js-only" aria-hidden="true">
+      <span data-progress-bar />
+    </div>
+  )}
+</header>
+{chapters && <ChapterNav lang={lang} chapters={chapters} />}
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: var(--z-header);
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: 0 var(--gutter);
+    padding-top: env(safe-area-inset-top);
+    background: color-mix(in oklab, var(--bg) 90%, transparent);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-small);
+  }
+  .logo {
+    font: 800 1.375rem/1 var(--font-display);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    padding: 0.5rem 0;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 1.5vw, 1.25rem);
+  }
+
+  /* Меню глав: на телефоне и планшете — раскрывающийся список */
+  .chapter-menu {
+    position: relative;
+  }
+  .chapter-menu summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .chapter-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .chapter-menu[open] summary {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .chapter-menu nav {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    min-width: 15rem;
+    max-height: calc(100svh - var(--header-h) - 2rem);
+    overflow: auto;
+    background: var(--bg-raised);
+    border: 1px solid var(--line-strong);
+    padding: 0.5rem;
+  }
+  .chapter-menu ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .chapter-menu a {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.6rem 0.5rem;
+    text-decoration: none;
+    font-size: 1rem;
+  }
+  .chapter-menu a[aria-current] {
+    color: var(--accent);
+  }
+  .chapter-menu .num {
+    color: var(--muted);
+    font-size: var(--fs-small);
+    padding-top: 0.15em;
+  }
+  @media (min-width: 1200px) {
+    .chapter-menu {
+      display: none;
+    }
+  }
+
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    overflow: hidden;
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+</style>

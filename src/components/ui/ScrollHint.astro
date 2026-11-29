@@ -1,0 +1,47 @@
+---
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<p class="hint">
+  <span class="line" aria-hidden="true"></span>
+  {label}
+</p>
+
+<style>
+  .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    white-space: nowrap;
+  }
+  .line {
+    width: 1px;
+    height: 2.5rem;
+    background: var(--accent);
+    transform-origin: 50% 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(.motion-off)) .line {
+      animation: drip 2s var(--ease-out) infinite;
+    }
+  }
+  @keyframes drip {
+    0% {
+      transform: scaleY(0);
+      opacity: 1;
+    }
+    60% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+</style>

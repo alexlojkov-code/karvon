@@ -1,0 +1,21 @@
+---
+// Обёртка для текста главы из Markdown
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<div class:list={['prose', cls]}>
+  <slot />
+</div>
+
+<style>
+  .prose {
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+  .prose :global(p + p) {
+    margin-top: 1em;
+  }
+</style>

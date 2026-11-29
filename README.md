@@ -6,9 +6,11 @@
 - Демо (GitHub Pages): https://alexlojkov-code.github.io/karvon/
 
 ## Стек
+
 Astro (static) · TypeScript strict · GSAP + ScrollTrigger · Lenis · d3-geo (только на сборке) · SVG + Canvas 2D · Vitest · Playwright · Lighthouse CI
 
 ## Запуск
+
 ```bash
 pnpm install
 pnpm dev

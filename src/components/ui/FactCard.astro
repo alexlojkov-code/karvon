@@ -1,0 +1,62 @@
+---
+import { FACTS, type FactId, type Lang } from '../../data/facts';
+import { localizedPath, t } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  id: FactId;
+  /** Показать пояснение к спорному факту прямо в карточке */
+  withNote?: boolean;
+  class?: string;
+}
+const { lang, id, withNote = true, class: cls } = Astro.props;
+const fact = FACTS[id];
+const href = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#${id}`;
+const note = 'note' in fact ? fact.note : undefined;
+---
+
+<div class:list={['fact', cls]} data-fact={id}>
+  <p class="value tabular">{fact.value[lang]}</p>
+  <p class="label">{fact.label[lang]}</p>
+  {withNote && note && <p class="note">{note[lang]}</p>}
+  <a class="src" href={href} aria-label={`${t(lang, 'fact.source')}: ${fact.label[lang]}`}>
+    {'disputed' in fact && fact.disputed ? t(lang, 'fact.disputed') : t(lang, 'fact.source')}
+    <span aria-hidden="true">↗</span>
+  </a>
+</div>
+
+<style>
+  .fact {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: var(--space-s) var(--space-s) 0.9rem;
+    border-top: 1px solid var(--accent);
+    max-width: 22rem;
+  }
+  .value {
+    font: 800 var(--fs-value) / 0.95 var(--font-display);
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+  .label {
+    font-size: var(--fs-body);
+    line-height: 1.35;
+  }
+  .note {
+    font-size: var(--fs-small);
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .src {
+    justify-self: start;
+    margin-top: 0.25rem;
+    font-size: var(--fs-small);
+    color: var(--muted);
+    padding: 0.35rem 0;
+  }
+  .src:hover {
+    color: var(--accent);
+  }
+</style>

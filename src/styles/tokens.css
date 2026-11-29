@@ -1,0 +1,70 @@
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    /* Палитра «Хроника» (ADR 0001): ночной лазурит, пепел, золото */
+    --c-night: #0f1636;
+    --c-night-2: #18214a;
+    --c-night-deep: #060917;
+    --c-ash: #ddd7c9;
+    --c-ash-dim: #a9a597;
+    --c-gold: #c99a2e;
+    --c-gold-hi: #e2b44a;
+    --c-turquoise: #1e9aa0;
+    --c-turquoise-hi: #2bb3b1;
+    --c-lapis: #1d3f8a;
+    --c-clay: #b4553c;
+    --c-sand: #f4ecdd;
+    --c-ink: #1c1a17;
+
+    /* Семантические токены — их перекрашивает сцена Регистана */
+    --bg: var(--c-night);
+    --bg-raised: var(--c-night-2);
+    --fg: var(--c-ash);
+    --muted: var(--c-ash-dim);
+    --accent: var(--c-gold);
+    --glaze: var(--c-turquoise-hi);
+    --line: color-mix(in oklab, var(--fg) 16%, transparent);
+    --line-strong: color-mix(in oklab, var(--fg) 32%, transparent);
+
+    /* Типографика */
+    --font-display: 'Fira Sans Extra Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif-condensed, sans-serif;
+    --font-body: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --fs-hero: clamp(4.5rem, 16vw + 0.5rem, 17rem);
+    --fs-h2: clamp(3rem, 7vw + 1rem, 8.5rem);
+    --fs-h3: clamp(1.5rem, 1.2vw + 1.1rem, 2.25rem);
+    --fs-value: clamp(2.5rem, 3vw + 1.5rem, 4.5rem);
+    --fs-lead: clamp(1.125rem, 0.4vw + 1.05rem, 1.375rem);
+    --fs-body: clamp(1rem, 0.25vw + 0.95rem, 1.125rem);
+    --fs-small: 0.875rem;
+    --fs-micro: 0.75rem;
+    --measure: 62ch;
+
+    /* Отступы */
+    --gutter: clamp(1rem, 3vw, 2.5rem);
+    --space-2xs: 0.25rem;
+    --space-xs: 0.5rem;
+    --space-s: clamp(0.75rem, 1vw, 1rem);
+    --space-m: clamp(1.5rem, 3vw, 2.5rem);
+    --space-l: clamp(3rem, 8vw, 8rem);
+    --header-h: 3.5rem;
+
+    /* Движение (только для CSS-переходов интерфейса) */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 200ms;
+    --dur-base: 400ms;
+
+    /* Слои */
+    --z-scene: 1;
+    --z-nav: 50;
+    --z-header: 60;
+    --z-overlay: 100;
+  }
+
+  /* Ночь после Регистана, когда анимации выключены (сцена переключает класс на границе) */
+  :root.palette-night {
+    --bg: var(--c-night-deep);
+    --bg-raised: #0d1233;
+    --accent: var(--c-gold-hi);
+  }
+}

@@ -1,0 +1,101 @@
+---
+import type { Lang } from '../../data/facts';
+import { t } from '../../i18n/utils';
+import type { NavChapter } from './types';
+
+interface Props {
+  lang: Lang;
+  chapters: NavChapter[];
+}
+const { lang, chapters } = Astro.props;
+---
+
+<nav class="chapter-nav" aria-label={t(lang, 'nav.chaptersLabel')} data-chapter-nav>
+  <ol>
+    {chapters.map((c) => (
+      <li>
+        <a href={`#${c.id}`} data-chapter-link={c.id}>
+          <span class="label">{c.short}</span>
+          <span class="dot" aria-hidden="true" />
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .chapter-nav {
+    display: none;
+  }
+  @media (min-width: 1200px) {
+    .chapter-nav {
+      display: block;
+      position: fixed;
+      right: calc(var(--gutter) - 0.5rem);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: var(--z-nav);
+    }
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    min-height: 1.75rem;
+    padding: 0 0.5rem;
+    text-decoration: none;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .label {
+    opacity: 0;
+    transform: translateX(0.5rem);
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+    white-space: nowrap;
+    background: color-mix(in oklab, var(--bg) 85%, transparent);
+    padding: 0.1rem 0.4rem;
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid currentColor;
+    transform: rotate(45deg);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+  a:hover .label,
+  a:focus-visible .label,
+  a[aria-current] .label {
+    opacity: 1;
+    transform: none;
+  }
+  a[aria-current] {
+    color: var(--accent);
+  }
+  a[aria-current] .dot {
+    background: currentColor;
+    transform: rotate(45deg) scale(1.25);
+  }
+  @media (hover: hover) {
+    a:hover {
+      color: var(--fg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .label,
+    .dot {
+      transition: none;
+    }
+  }
+</style>

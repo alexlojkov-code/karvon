@@ -1,0 +1,63 @@
+---
+import { LANGS, type Lang } from '../../data/facts';
+import { LANG_NAMES } from '../../i18n/ui';
+import { localizedPath, t } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<nav class="lang" aria-label={t(lang, 'lang.label')}>
+  <ul>
+    {LANGS.map((l) => (
+      <li>
+        <a
+          href={localizedPath(l, path, base)}
+          hreflang={LANG_NAMES[l].htmlLang}
+          lang={LANG_NAMES[l].htmlLang}
+          aria-current={l === lang ? 'page' : undefined}
+          data-lang-link
+        >
+          <span aria-hidden="true">{LANG_NAMES[l].short}</span>
+          <span class="visually-hidden">{LANG_NAMES[l].long}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  // Переключатель языка сохраняет текущую главу (хеш)
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const hash = location.hash;
+      if (hash) a.href = a.href.split('#')[0] + hash;
+    });
+  });
+</script>
+
+<style>
+  ul {
+    display: flex;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    display: block;
+    padding: 0.4rem 0.55rem;
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  a[aria-current] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+</style>
