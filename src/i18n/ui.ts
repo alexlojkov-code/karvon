@@ -50,6 +50,7 @@ const ru = {
   'about.title': 'Как это сделано',
   'sources.title': 'Источники',
   'back.home': 'К лонгриду',
+  'photo.credit': 'Фото',
 } as const;
 
 export type UiKey = keyof typeof ru;
@@ -96,6 +97,7 @@ const en: Record<UiKey, string> = {
   'about.title': 'How it’s made',
   'sources.title': 'Sources',
   'back.home': 'To the long read',
+  'photo.credit': 'Photo',
 };
 
 const uz: Record<UiKey, string> = {
@@ -140,6 +142,7 @@ const uz: Record<UiKey, string> = {
   'about.title': 'Qanday yaratilgan',
   'sources.title': 'Manbalar',
   'back.home': 'Hikoyaga qaytish',
+  'photo.credit': 'Surat',
 };
 
 export const ui: Record<Lang, Record<UiKey, string>> = { ru, en, uz };

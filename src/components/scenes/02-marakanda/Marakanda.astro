@@ -7,6 +7,7 @@ import { generateStars } from '../../../lib/random';
 import ChapterHead from '../../ui/ChapterHead.astro';
 import FactCard from '../../ui/FactCard.astro';
 import Prose from '../../ui/Prose.astro';
+import Photo from '../../ui/Photo.astro';
 
 interface Props {
   entry: CollectionEntry<'chapters'>;
@@ -74,6 +75,7 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
       <FactCard lang={lang} id={f} />
     ))}
   </div>
+  <Photo lang={lang} id="afrasiab" class="photo-afrasiab" sizes="(min-width: 900px) 60vw, 100vw" />
 </section>
 
 <style>
@@ -158,6 +160,10 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
     color: var(--muted);
     font-size: var(--fs-small);
     padding: 0.35rem 0;
+  }
+  .marakanda :global(.photo-afrasiab) {
+    width: min(100% - 2 * var(--gutter), 56rem);
+    margin: var(--space-l) var(--gutter) 0 auto;
   }
   .facts {
     display: grid;

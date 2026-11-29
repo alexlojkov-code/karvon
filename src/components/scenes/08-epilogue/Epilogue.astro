@@ -9,6 +9,7 @@ import ChapterHead from '../../ui/ChapterHead.astro';
 import FactCard from '../../ui/FactCard.astro';
 import Prose from '../../ui/Prose.astro';
 import Ornament from '../00-prologue/Ornament.astro';
+import Photo from '../../ui/Photo.astro';
 
 interface Props {
   entry: CollectionEntry<'chapters'>;
@@ -40,6 +41,7 @@ const orn = generateGirih({
         <FactCard lang={lang} id={f} />
       ))}
     </div>
+    <Photo lang={lang} id="registan" class="photo-registan" sizes="(min-width: 900px) 56vw, 100vw" />
     <p class="end">{entry.data.labels.end}</p>
     <nav class="cta" aria-label={t(lang, 'footer.about')}>
       <a href={localizedPath(lang, '/about/', base)}>{t(lang, 'footer.about')}</a>
@@ -77,6 +79,9 @@ const orn = generateGirih({
     display: grid;
     gap: var(--space-m);
     align-items: start;
+  }
+  .inner :global(.photo-registan) {
+    margin-top: var(--space-l);
   }
   .end {
     margin-top: var(--space-l);

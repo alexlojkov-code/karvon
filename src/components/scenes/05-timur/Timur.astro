@@ -6,6 +6,7 @@ import ChapterHead from '../../ui/ChapterHead.astro';
 import FactCard from '../../ui/FactCard.astro';
 import Prose from '../../ui/Prose.astro';
 import Building from './Building.astro';
+import Photo from '../../ui/Photo.astro';
 
 interface Props {
   entry: CollectionEntry<'chapters'>;
@@ -48,6 +49,7 @@ const [gurFrom, gurTo] = years('gur-emir');
     {entry.data.facts.map((f) => (
       <FactCard lang={lang} id={f} />
     ))}
+    <Photo lang={lang} id="gur-emir" class="photo-gur" sizes="(min-width: 900px) 34vw, 100vw" />
   </div>
 </section>
 
@@ -95,7 +97,8 @@ const [gurFrom, gurTo] = years('gur-emir');
   }
   .facts {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 22rem));
+    grid-template-columns: minmax(0, 22rem) minmax(0, 22rem) minmax(0, 1fr);
+    align-items: start;
     gap: var(--space-m);
     padding: var(--space-m) var(--gutter) 0;
   }

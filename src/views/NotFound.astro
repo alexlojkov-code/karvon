@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Ornament from '../components/scenes/00-prologue/Ornament.astro';
+import { LANGS } from '../data/facts';
+import { generateGirih } from '../lib/girih';
+import { localizedPath, t } from '../i18n/utils';
+import { LANG_NAMES } from '../i18n/ui';
+
+const base = import.meta.env.BASE_URL;
+const orn = generateGirih({
+  tiling: 'octagon-square',
+  contactAngle: 67.5,
+  cell: 34,
+  cols: 2,
+  rows: 2,
+  circular: true,
+  ringStep: 30,
+});
+---
+
+<BaseLayout lang="ru" path="/404/" title="404 — Karvon" description={t('ru', 'notfound.text')} noindex>
+  <section class="nf" aria-labelledby="nf-title">
+    <Ornament orn={orn} class="nf-orn" />
+    <p class="code tabular" aria-hidden="true">
+      404
+    </p>
+    <h1 id="nf-title">{t('ru', 'notfound.title')}</h1>
+    <p class="text">{t('ru', 'notfound.text')}</p>
+    <ul class="langs">
+      {LANGS.map((l) => (
+        <li lang={LANG_NAMES[l].htmlLang}>
+          <a href={localizedPath(l, '/', base)}>{t(l, 'notfound.home')}</a>
+          {l !== 'ru' && <span class="other">{t(l, 'notfound.title')}</span>}
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    position: relative;
+    z-index: 1;
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    gap: var(--space-s);
+    padding: calc(var(--header-h) + var(--space-m)) var(--gutter) var(--space-l);
+    overflow: clip;
+  }
+  .nf :global(.nf-orn) {
+    position: absolute;
+    right: -6vw;
+    top: 50%;
+    width: min(60vw, 40rem);
+    translate: 0 -50%;
+    z-index: -1;
+    opacity: 0.6;
+  }
+  .code {
+    font: 800 clamp(6rem, 22vw, 20rem) / 0.8 var(--font-display);
+    color: var(--accent);
+  }
+  h1 {
+    font-size: var(--fs-h2);
+    max-width: 14ch;
+  }
+  .text {
+    font-size: var(--fs-lead);
+  }
+  .langs {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-m) 0 0;
+    display: grid;
+    gap: var(--space-s);
+  }
+  .langs li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+  .langs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .langs li:first-child a {
+    background: var(--accent);
+    color: var(--c-night);
+  }
+  .other {
+    color: var(--muted);
+    font-size: var(--fs-small);
+  }
+  @media (max-width: 767px) {
+    .nf :global(.nf-orn) {
+      opacity: 0.2;
+      width: 110vw;
+      right: -40vw;
+    }
+  }
+</style>

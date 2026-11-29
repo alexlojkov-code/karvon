@@ -1,0 +1,240 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { FACTS, FACT_IDS, type Fact, type FactId, type Lang } from '../data/facts';
+import credits from '../assets/credits.json';
+import { localizedPath, t } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const chapters = (await getCollection('chapters', (e) => e.data.lang === lang)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+// Факты в порядке появления в лонгриде; каждый — один раз
+const seen = new Set<FactId>();
+const groups = chapters
+  .map((c) => ({
+    chapter: c,
+    facts: c.data.facts.filter((f) => (seen.has(f) ? false : (seen.add(f), true))),
+  }))
+  .filter((g) => g.facts.length > 0);
+// Факты, которые сцена показывает без карточки (возраст города — счётчиком), — в свою главу
+const rest = FACT_IDS.filter((f) => !seen.has(f));
+groups.find((g) => g.chapter.data.scene === 'marakanda')?.facts.unshift(...rest);
+
+const copy = {
+  ru: {
+    lead: 'Каждая дата и цифра на сайте взята из реестра фактов. Здесь — полные формулировки и ссылки на источники. Спорные факты помечены и объяснены.',
+    accessed: 'просмотрено',
+    credits: 'Изображения, шрифты и данные',
+    tinted: 'Фотографии тонированы в палитру сайта; изменённые версии распространяются на условиях исходных лицензий.',
+    code: 'Код сайта открыт и опубликован на GitHub.',
+    disputedNote: 'Почему спорно',
+  },
+  en: {
+    lead: 'Every date and figure on the site comes from a fact registry. Here are the full statements with links to their sources. Disputed facts are marked and explained.',
+    accessed: 'accessed',
+    credits: 'Images, fonts and data',
+    tinted: 'Photographs are tinted to the site palette; the modified versions are shared under the original licences.',
+    code: 'The site’s code is open and published on GitHub.',
+    disputedNote: 'Why it is disputed',
+  },
+  uz: {
+    lead: 'Saytdagi har bir sana va raqam faktlar reyestridan olingan. Bu yerda — toʻliq bayonlar va manbalarga havolalar. Bahsli faktlar belgilangan va izohlangan.',
+    accessed: 'koʻrilgan',
+    credits: 'Tasvirlar, shriftlar va maʼlumotlar',
+    tinted:
+      'Suratlar sayt palitrasiga moslab tuslangan; oʻzgartirilgan nusxalar asl litsenziyalar asosida tarqatiladi.',
+    code: 'Sayt kodi ochiq va GitHub’da eʼlon qilingan.',
+    disputedNote: 'Nega bahsli',
+  },
+}[lang];
+const fact = (id: FactId): Fact => FACTS[id];
+---
+
+<BaseLayout lang={lang} path="/sources/" title={`${t(lang, 'sources.title')} — Karvon`} description={copy.lead}>
+  <article class="page">
+    <a class="back" href={localizedPath(lang, '/', base)}>
+      <span aria-hidden="true">←</span> {t(lang, 'back.home')}
+    </a>
+    <h1>{t(lang, 'sources.title')}</h1>
+    <p class="lead">{copy.lead}</p>
+
+    {groups.map((g) => (
+      <section class="group" aria-labelledby={`g-${g.chapter.data.scene}`}>
+        <h2 id={`g-${g.chapter.data.scene}`}>
+          <span class="num tabular">
+            {t(lang, 'nav.chapter')} {g.chapter.data.order}
+          </span>
+          {g.chapter.data.title}
+        </h2>
+        <ol class="facts">
+          {g.facts.map((id) => (
+            <li id={id} class="fact" tabindex="-1">
+              <p class="value tabular">{fact(id).value[lang]}</p>
+              <div class="body">
+                <p class="statement">{fact(id).statement[lang]}</p>
+                {fact(id).disputed && fact(id).note && (
+                  <p class="note">
+                    <strong>{copy.disputedNote}.</strong> {fact(id).note?.[lang]}
+                  </p>
+                )}
+                <ul class="sources">
+                  {fact(id).sources.map((s) => (
+                    <li>
+                      <a href={s.url} rel="noopener">
+                        {s.title}
+                      </a>{' '}
+                      <span class="accessed">
+                        ({copy.accessed} {s.accessed})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    <section id="credits" class="group" aria-labelledby="credits-title" tabindex="-1">
+      <h2 id="credits-title">{copy.credits}</h2>
+      <ul class="credits">
+        {credits.photos.map((p) => (
+          <li>
+            <span>{p.caption[lang]}</span> — {p.author},{' '}
+            <a href={p.licenseUrl} rel="noopener license">
+              {p.license}
+            </a>
+            ,{' '}
+            <a href={p.sourceUrl} rel="noopener">
+              Wikimedia Commons
+            </a>
+          </li>
+        ))}
+        {[...credits.fonts, ...credits.data].map((c) => (
+          <li>
+            <span>{c.name}</span> — {c.author},{' '}
+            <a href={c.licenseUrl} rel="noopener license">
+              {c.license}
+            </a>
+            ,{' '}
+            <a href={c.sourceUrl} rel="noopener">
+              {new URL(c.sourceUrl).hostname}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="small">{copy.tinted}</p>
+      <p class="small">{copy.code}</p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: calc(var(--header-h) + var(--space-l)) var(--gutter) var(--space-l);
+  }
+  .back {
+    display: inline-block;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    padding: 0.4rem 0;
+    margin-bottom: var(--space-m);
+  }
+  h1 {
+    font-size: var(--fs-h2);
+  }
+  .lead {
+    font-size: var(--fs-lead);
+    margin-top: var(--space-m);
+  }
+  .group {
+    margin-top: var(--space-l);
+  }
+  .group h2 {
+    font-size: clamp(2rem, 3vw + 1rem, 3.5rem);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .num {
+    font: 400 var(--fs-micro) / 1.4 var(--font-body);
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--accent);
+    justify-self: start;
+    border: 1px solid var(--accent);
+    padding: 0.2rem 0.6rem;
+  }
+  .facts {
+    list-style: none;
+    margin: var(--space-m) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-m);
+  }
+  .fact {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) 1fr;
+    gap: var(--space-m);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line-strong);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .fact:target {
+    border-top-color: var(--accent);
+  }
+  .value {
+    font: 800 clamp(1.75rem, 2vw + 1rem, 2.75rem) / 1 var(--font-display);
+    color: var(--accent);
+  }
+  .body {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .note {
+    color: var(--muted);
+  }
+  .note strong {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .sources {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: var(--fs-small);
+    display: grid;
+    gap: 0.3rem;
+  }
+  .accessed {
+    color: var(--muted);
+  }
+  .credits {
+    margin: var(--space-m) 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .small {
+    margin-top: var(--space-s);
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  a {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 599px) {
+    .fact {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+  }
+</style>

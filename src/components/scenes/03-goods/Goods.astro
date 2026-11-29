@@ -26,7 +26,7 @@ const { Content } = await render(entry);
     <p class="hint js-only" aria-hidden="true">
       {t(lang, 'goods.hint')}
     </p>
-    <div class="viewport" data-viewport>
+    <div class="viewport" data-viewport role="region" aria-labelledby="goods-title" tabindex="0">
       <ul class="track" data-track>
         {entry.data.items.map((item) => (
           <li class="card" data-card>
@@ -60,6 +60,9 @@ const { Content } = await render(entry);
   }
   .viewport {
     padding: 0 var(--gutter);
+  }
+  .viewport:focus-visible {
+    outline-offset: -2px;
   }
   .track {
     list-style: none;

@@ -34,7 +34,6 @@ function buildTimeline(item: HTMLElement): gsap.core.Timeline {
       0.1,
     );
   }
-  tl.fromTo(item.querySelectorAll('.date, .name'), { opacity: 0.2 }, { opacity: 1, duration: 0.1 }, 0);
   return tl;
 }
 
@@ -51,9 +50,10 @@ export const timur: Scene = {
       if (isMobile) {
         // Без pin: каждое здание рисуется, пока оно во вьюпорте
         items.forEach((item, i) => {
-          const tl = buildTimeline(item);
-          gsap.timeline({ scrollTrigger: { trigger: item, start: 'top 80%', end: 'bottom 40%', scrub: 1 } }).add(tl);
-          if (i === 0) expose(tl);
+          const wrap = gsap
+            .timeline({ scrollTrigger: { trigger: item, start: 'top 80%', end: 'bottom 40%', scrub: 1 } })
+            .add(buildTimeline(item));
+          if (i === 0) expose(wrap);
         });
         return;
       }

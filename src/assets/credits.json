@@ -1,0 +1,64 @@
+{
+  "photos": [
+    {
+      "id": "afrasiab",
+      "file": "afrasiab.jpg",
+      "caption": {
+        "ru": "Холм Афрасиаб сегодня: на месте древней Мараканды пасутся овцы",
+        "en": "The Afrasiab hill today: sheep graze where ancient Marakanda stood",
+        "uz": "Afrosiyob tepaligi bugun: qadimiy Marakanda oʻrnida qoʻylar oʻtlaydi"
+      },
+      "author": "Khusen Rustamov (Koshkinhome)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Afrasiab_Ancient_City_Ruins_Samarkand_Uzbekistan_May_2026_Ph_Khusen_Rustamov-_01.jpg",
+      "title": "Afrasiab Ancient City Ruins Samarkand Uzbekistan May 2026 Ph Khusen Rustamov- 01.jpg"
+    },
+    {
+      "id": "gur-emir",
+      "file": "gur-emir.jpg",
+      "caption": {
+        "ru": "Рифлёный купол Гур-Эмира",
+        "en": "The ribbed dome of Gur-e-Amir",
+        "uz": "Goʻri Amirning qovurgʻali gumbazi"
+      },
+      "author": "Bgag",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dome_of_Gur-e_Amir.jpg",
+      "title": "Dome of Gur-e Amir.jpg"
+    },
+    {
+      "id": "registan",
+      "file": "registan.jpg",
+      "caption": {
+        "ru": "Регистан: Улугбек, Тилля-Кари и Шердор",
+        "en": "The Registan: Ulugh Beg, Tilya-Kori and Sher-Dor",
+        "uz": "Registon: Ulugʻbek, Tillakori va Sherdor"
+      },
+      "author": "Gilad Rom",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Memorial_complex_%22Registan%22_in_Samarkand_(10).jpg",
+      "title": "Memorial complex \"Registan\" in Samarkand (10).jpg"
+    }
+  ],
+  "fonts": [
+    {
+      "name": "Fira Sans, Fira Sans Extra Condensed",
+      "author": "Carrois Apostrophe, Mozilla",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/",
+      "sourceUrl": "https://github.com/google/fonts/tree/main/ofl/firasans"
+    }
+  ],
+  "data": [
+    {
+      "name": "Natural Earth (world-atlas, 1:110m)",
+      "author": "Natural Earth / Mike Bostock",
+      "license": "Public domain",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "sourceUrl": "https://github.com/topojson/world-atlas"
+    }
+  ]
+}

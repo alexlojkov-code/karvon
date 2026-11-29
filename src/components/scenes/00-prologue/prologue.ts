@@ -23,7 +23,8 @@ export const prologue: Scene = {
 
       if (w1) {
         // Буквы стартуют полупрозрачными, а не с нуля: h1 — LCP-элемент
-        const split = SplitText.create(w1, { type: 'chars', aria: 'auto', charsClass: 'char' });
+        // Имя заголовка задано aria-label на h1, буквы скрыты от скринридеров
+        const split = SplitText.create(w1, { type: 'chars', aria: 'hidden', charsClass: 'char' });
         intro.from(split.chars, { yPercent: 30, opacity: 0.15, duration: 0.6, stagger: 0.03, ease: 'power3.out' }, 0.1);
       }
       if (w2) intro.from(w2, { opacity: 0.15, y: 16, duration: 0.6, ease: 'power3.out' }, 0.45);
