@@ -51,7 +51,11 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
         <div class="labels" aria-hidden="true">
           {map.cities.map((c) => (
             <span
-              class:list={['label', { 'label--heart': c.id === 'samarkand' }]}
+              class:list={[
+                'label',
+                `label--${CITIES.find((x) => x.id === c.id)?.label ?? 'n'}`,
+                { 'label--heart': c.id === 'samarkand' },
+              ]}
               data-label={c.id}
               style={`left:${pct(c.x, map.width)};top:${pct(c.y, map.height)}`}
             >
@@ -95,7 +99,7 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     position: relative;
     min-height: 100svh;
     display: grid;
-    align-content: center;
+    align-content: start;
     gap: var(--space-m);
     padding: calc(var(--header-h) + var(--space-s)) var(--gutter) var(--space-m);
     overflow: hidden;
@@ -179,11 +183,23 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
       0 0 6px var(--bg),
       0 0 2px var(--bg);
   }
+  /* Положение подписи задаётся в data/cities.ts: соседние города не наезжают друг на друга */
+  .label--s {
+    translate: -50% 0.7rem;
+  }
+  .label--w {
+    translate: calc(-100% - 0.8rem) -50%;
+  }
+  .label--e {
+    translate: 0.8rem -50%;
+  }
   .label--heart {
     font: 800 clamp(1.25rem, 1.4vw + 0.6rem, 2rem) / 1 var(--font-display);
     color: var(--accent);
     text-transform: uppercase;
-    translate: -50% calc(-100% - 1rem);
+  }
+  .label--ne {
+    translate: -0.4rem calc(-100% - 1rem);
   }
   .mini {
     display: none;
@@ -266,6 +282,15 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     }
     .mini-dot {
       fill: var(--accent);
+    }
+  }
+  /* Телефон: «Сердце пути» стоит в своём зазоре между картой и текстом, не заходя на карту */
+  @media (max-width: 767px) {
+    .road[data-motion='on'] .panels {
+      margin-top: 2.25rem;
+    }
+    .road[data-motion='on'] .heart {
+      transform: translateY(calc(-100% - 0.5rem));
     }
   }
   @media (max-width: 767px) and (prefers-reduced-motion: reduce) {

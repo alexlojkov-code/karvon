@@ -46,10 +46,12 @@ const [gurFrom, gurTo] = years('gur-emir');
     </figure>
   </div>
   <div class="facts">
-    {entry.data.facts.map((f) => (
-      <FactCard lang={lang} id={f} />
-    ))}
-    <Photo lang={lang} id="gur-emir" class="photo-gur" sizes="(min-width: 900px) 34vw, 100vw" />
+    <div class="fact-stack">
+      {entry.data.facts.map((f) => (
+        <FactCard lang={lang} id={f} />
+      ))}
+    </div>
+    <Photo lang={lang} id="gur-emir" class="photo-gur" sizes="(min-width: 900px) 58vw, 100vw" />
   </div>
 </section>
 
@@ -97,10 +99,15 @@ const [gurFrom, gurTo] = years('gur-emir');
   }
   .facts {
     display: grid;
-    grid-template-columns: minmax(0, 22rem) minmax(0, 22rem) minmax(0, 1fr);
-    align-items: start;
+    /* Слева две даты стопкой, справа фото купола — колонки одной высоты, без пустот */
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.9fr);
+    align-items: center;
     gap: var(--space-m);
     padding: var(--space-m) var(--gutter) 0;
+  }
+  .fact-stack {
+    display: grid;
+    gap: var(--space-l);
   }
   .timur[data-motion='pin'] .stage {
     min-height: 100svh;

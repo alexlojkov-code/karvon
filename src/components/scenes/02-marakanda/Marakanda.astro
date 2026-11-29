@@ -31,12 +31,12 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
       ))}
     </svg>
     <svg class="layer l-far" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" data-depth="0.1">
-      <path d="M0 470L120 400L210 440L330 350L420 410L520 330L640 420L760 360L880 430L990 340L1100 410L1220 330L1330 420L1460 370L1600 430V700H0Z" />
+      <path d="M0 470L120 400L210 440L330 350L420 410L520 330L640 420L760 360L880 430L990 340L1100 410L1220 330L1330 420L1460 370L1600 430V1100H0Z" />
     </svg>
     <svg class="layer l-hill" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" data-depth="0.2">
       <path
         class="fill"
-        d="M0 560C220 540 360 470 560 452C760 434 860 470 1010 500C1160 530 1330 520 1600 548V700H0Z"
+        d="M0 560C220 540 360 470 560 452C760 434 860 470 1010 500C1160 530 1330 520 1600 548V1100H0Z"
       />
       <path class="crest" d="M0 560C220 540 360 470 560 452C760 434 860 470 1010 500C1160 530 1330 520 1600 548" />
     </svg>
@@ -45,7 +45,7 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
       <path class="ground" d="M440 476L480 466L560 460L620 452L700 448L780 452L860 466L940 482L1010 494" />
     </svg>
     <svg class="layer l-front" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" data-depth="0.42">
-      <path d="M0 640C180 610 320 628 480 618C700 604 860 640 1080 630C1280 622 1440 610 1600 626V700H0Z" />
+      <path d="M0 640C180 610 320 628 480 618C700 604 860 640 1080 630C1280 622 1440 610 1600 626V1100H0Z" />
     </svg>
   </figure>
 
@@ -70,12 +70,14 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
       </a>
     </div>
   </div>
-  <div class="facts">
-    {entry.data.facts.map((f) => (
-      <FactCard lang={lang} id={f} />
-    ))}
+  <div class="evidence">
+    <div class="facts">
+      {entry.data.facts.map((f) => (
+        <FactCard lang={lang} id={f} />
+      ))}
+    </div>
+    <Photo lang={lang} id="afrasiab" class="photo-afrasiab" sizes="(min-width: 900px) 58vw, 100vw" />
   </div>
-  <Photo lang={lang} id="afrasiab" class="photo-afrasiab" sizes="(min-width: 900px) 60vw, 100vw" />
 </section>
 
 <style>
@@ -89,14 +91,15 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
     margin: 0;
     height: clamp(18rem, 62svh, 40rem);
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
-    mask-image: linear-gradient(to bottom, transparent, #000 18%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
   }
   .layer {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    overflow: visible;
   }
   .l-sky {
     fill: var(--fg);
@@ -161,23 +164,26 @@ const ageHref = `${localizedPath(lang, '/sources/', import.meta.env.BASE_URL)}#a
     font-size: var(--fs-small);
     padding: 0.35rem 0;
   }
-  .marakanda :global(.photo-afrasiab) {
-    width: min(100% - 2 * var(--gutter), 56rem);
-    margin: var(--space-l) var(--gutter) 0 auto;
+  /* Факты и фото холма — одна композиция: слева три даты, справа то, что от города осталось */
+  .evidence {
+    display: grid;
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.9fr);
+    gap: var(--space-l);
+    align-items: start;
+    padding: var(--space-l) var(--gutter) 0;
   }
   .facts {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-m);
-    padding: var(--space-l) var(--gutter) 0;
   }
   @media (max-width: 899px) {
     .content {
       grid-template-columns: 1fr;
       gap: var(--space-m);
     }
-    .facts {
+    .evidence {
       grid-template-columns: 1fr;
+      gap: var(--space-m);
     }
   }
   /* На телефоне — три слоя вместо пяти */

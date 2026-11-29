@@ -2,9 +2,9 @@
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import { FACTS, type Lang } from '../../../data/facts';
+import { localizedPath, t } from '../../../i18n/utils';
 import { generateStars } from '../../../lib/random';
 import ChapterHead from '../../ui/ChapterHead.astro';
-import FactCard from '../../ui/FactCard.astro';
 import Prose from '../../ui/Prose.astro';
 import Facade from './Facade.astro';
 
@@ -22,10 +22,12 @@ const buildings = [
   { kind: 'tilyakori' as const, fact: 'tilya-kori' as const, label: entry.data.labels.tilyakori ?? '' },
   { kind: 'sherdor' as const, fact: 'sher-dor' as const, label: entry.data.labels.sherdor ?? '' },
 ].map((b) => ({ ...b, years: yearsOf(b.fact) }));
-const stars = generateStars(140, 1660).map((s) => ({
+const sourcesHref = localizedPath(lang, '/sources/', import.meta.env.BASE_URL);
+// Небо квадратное и обрезается по контейнеру: на широком экране видна середина, на телефоне — вся высота
+const stars = generateStars(420, 1660).map((s) => ({
   x: (s.x * 1000).toFixed(0),
-  y: (s.y * 300).toFixed(0),
-  r: (0.6 + s.b * 1.8).toFixed(1),
+  y: (s.y * 1000).toFixed(0),
+  r: (0.5 + s.b * 2).toFixed(1),
 }));
 ---
 
@@ -42,14 +44,15 @@ const stars = generateStars(140, 1660).map((s) => ({
       <div class="sky sky--dusk" data-sky-dusk aria-hidden="true"></div>
       <svg
         class="night-stars"
-        viewBox="0 0 1000 300"
-        preserveAspectRatio="xMidYMin slice"
+        viewBox="0 0 1000 1000"
+        preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
         data-night-stars
       >
         {stars.map((s) => (
           <circle cx={s.x} cy={s.y} r={s.r} />
         ))}
+        <path class="moon" d="M700 394A26 26 0 0 0 700 446A34 34 0 0 1 700 394Z" />
       </svg>
       <p class="year tabular" aria-hidden="true">
         <span data-year>1660</span>
@@ -63,6 +66,9 @@ const stars = generateStars(140, 1660).map((s) => ({
             <p class="cap" data-cap>
               <span class="cap-name">{b.label}</span>
               <span class="cap-years tabular">{FACTS[b.fact].value[lang]}</span>
+              <a class="cap-src" href={`${sourcesHref}#${b.fact}`} aria-label={`${t(lang, 'fact.source')}: ${b.label}`}>
+                {t(lang, 'fact.source')} <span aria-hidden="true">↗</span>
+              </a>
             </p>
           </div>
         ))}
@@ -70,18 +76,13 @@ const stars = generateStars(140, 1660).map((s) => ({
       <figcaption class="visually-hidden">{entry.data.alt}</figcaption>
     </figure>
   </div>
-  <div class="facts">
-    {entry.data.facts.map((f) => (
-      <FactCard lang={lang} id={f} />
-    ))}
-  </div>
 </section>
 
 <style>
   .registan {
     position: relative;
     z-index: var(--z-scene);
-    padding: var(--space-l) 0;
+    padding: var(--space-l) 0 var(--space-m);
   }
   .intro {
     padding: 0 var(--gutter) var(--space-m);
@@ -117,9 +118,13 @@ const stars = generateStars(140, 1660).map((s) => ({
     position: absolute;
     inset: 0;
     width: 100%;
-    height: 60%;
+    height: 100%;
     z-index: -1;
     fill: var(--fg);
+  }
+  .moon {
+    fill: var(--c-gold-hi);
+    opacity: 0.9;
   }
   .year {
     position: absolute;
@@ -133,7 +138,7 @@ const stars = generateStars(140, 1660).map((s) => ({
   }
   .row {
     display: grid;
-    grid-template-columns: 1fr 1.3fr 1fr;
+    grid-template-columns: 1fr 1.36fr 1fr;
     align-items: end;
     gap: clamp(0.5rem, 3vw, 3rem);
   }
@@ -157,11 +162,10 @@ const stars = generateStars(140, 1660).map((s) => ({
     font: 800 clamp(1.25rem, 1.5vw + 0.6rem, 2rem) / 1 var(--font-display);
     color: var(--accent);
   }
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-m);
-    padding: var(--space-m) var(--gutter) 0;
+  .cap-src {
+    font-size: var(--fs-micro);
+    color: var(--muted);
+    padding: 0.3rem 0.4rem;
   }
   .registan[data-motion='pin'] .stage {
     min-height: 100svh;
@@ -169,12 +173,15 @@ const stars = generateStars(140, 1660).map((s) => ({
     align-content: center;
     padding-top: calc(var(--header-h) + var(--space-s));
   }
-  @media (max-width: 899px) {
-    .facts {
-      grid-template-columns: 1fr;
-    }
-  }
+  /* Телефон: ночное небо на весь экран закреплённой сцены, здания внизу, год наверху */
   @media (max-width: 767px) {
+    .registan[data-motion='pin'] .stage {
+      padding-top: calc(var(--header-h) + 0.75rem);
+      align-content: stretch;
+    }
+    .registan[data-motion='pin'] .square {
+      min-height: calc(100svh - var(--header-h) - 1.5rem);
+    }
     .square {
       min-height: 0;
       padding: 6.5rem 0.5rem var(--space-s);

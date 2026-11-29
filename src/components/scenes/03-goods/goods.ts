@@ -29,14 +29,16 @@ export const goods: Scene = {
       });
       expose(move);
 
-      // Внутренний параллакс иконок — от горизонтального движения ленты
+      // Для каждой карточки, по мере того как она въезжает в кадр:
+      // иконка прорисовывается линиями, как чертёж, и чуть отстаёт от карточки (параллакс)
       for (const card of root.querySelectorAll<HTMLElement>('[data-card]')) {
         const icon = card.querySelector('[data-icon]');
+        const lines = card.querySelectorAll('.main, .detail');
         gsap.fromTo(
           icon,
-          { x: 40 },
+          { x: 24 },
           {
-            x: -40,
+            x: -24,
             ease: 'none',
             scrollTrigger: {
               trigger: card,
@@ -45,6 +47,16 @@ export const goods: Scene = {
               end: 'right left',
               scrub: true,
             },
+          },
+        );
+        gsap.fromTo(
+          lines,
+          { drawSVG: '0%' },
+          {
+            drawSVG: '100%',
+            ease: 'none',
+            stagger: 0.15,
+            scrollTrigger: { trigger: card, containerAnimation: move, start: 'left 95%', end: 'left 55%', scrub: true },
           },
         );
       }

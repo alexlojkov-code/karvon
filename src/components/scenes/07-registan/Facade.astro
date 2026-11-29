@@ -1,88 +1,205 @@
 ---
 /**
- * Стилизованный фасад медресе. Силуэт задан один раз в <defs> и используется дважды:
- * как дневной фасад и как ночная тонировка поверх него. Окна худжр — отдельный слой.
+ * Фасады медресе Регистана — стилизованная вертикальная проекция по фотографии площади.
+ * Части строятся функциями: пештак с изразцовой рамой, ниша с мукарнами, минарет с поясами
+ * и балконом, купола на барабанах, двухъярусные худжры. Силуэт собирается отдельно —
+ * для ночной тонировки; окна и двери — отдельный слой, который «загорается» ночью.
  */
+import { generateGirih } from '../../../lib/girih';
+
 interface Props {
   kind: 'ulugbek' | 'tilyakori' | 'sherdor';
   label: string;
 }
 const { kind, label } = Astro.props;
-const id = `facade-${kind}`;
-const arch = (x: number, y: number, w: number, h: number) =>
-  `M${x} ${y + h}V${y + w * 0.55}Q${x} ${y} ${x + w / 2} ${y - w * 0.12}Q${x + w} ${y} ${x + w} ${y + w * 0.55}V${y + h}Z`;
-const niches = (xs: number[], ys: number[], w: number, h: number) =>
-  xs.flatMap((x) => ys.map((y) => arch(x, y, w, h))).join('');
-const vb = kind === 'tilyakori' ? '0 0 520 420' : '0 0 400 420';
+const id = `fc-${kind}`;
+const W = kind === 'tilyakori' ? 600 : 440;
+const G = 460; // уровень земли
+
+type Shape = { d: string; cls: string };
+const shapes: Shape[] = [];
+const silhouette: string[] = [];
+const windows: string[] = [];
+const f = (n: number) => Math.round(n * 10) / 10;
+const rect = (x: number, y: number, w: number, h: number) => `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}Z`;
+const add = (d: string, cls: string, solid = false) => {
+  shapes.push({ d, cls });
+  if (solid) silhouette.push(d);
+};
+
+/** Стрельчатая арка: x, верх (вершина), ширина, низ */
+const arch = (x: number, top: number, w: number, bottom: number) =>
+  `M${f(x)} ${f(bottom)}V${f(top + w * 0.5)}Q${f(x)} ${f(top + w * 0.1)} ${f(x + w / 2)} ${f(top)}Q${f(x + w)} ${f(top + w * 0.1)} ${f(x + w)} ${f(top + w * 0.5)}V${f(bottom)}Z`;
+
+/** Ниша худжры: рамка + стрельчатая арка, внизу — окно */
+function hujra(x: number, y: number, w: number, h: number) {
+  add(rect(x - 4, y - 4, w + 8, h + 4), 'frame-tile');
+  add(arch(x, y, w, y + h), 'niche');
+  const ww = w * 0.46;
+  windows.push(arch(x + (w - ww) / 2, y + h * 0.42, ww, y + h - 3));
+}
+
+/** Пештак: изразцовая рама, кирпичные пазухи, глубокая ниша с мукарнами, дверь и решётка */
+function pishtaq(x: number, top: number, w: number) {
+  const band = w * 0.09;
+  add(rect(x, top, w, G - top), 'brick', true);
+  add(`${rect(x, top, w, G - top)}${rect(x + band, top + band, w - band * 2, G - top - band)}`, 'frame-tile');
+  add(rect(x, top, w, band * 0.55), 'cornice');
+  const nx = x + w * 0.2;
+  const nw = w * 0.6;
+  const ntop = top + w * 0.32;
+  add(arch(nx - 6, ntop - 8, nw + 12, G), 'niche-rim');
+  add(arch(nx, ntop, nw, G), 'niche');
+  // мукарны: ярус маленьких арок под сводом ниши
+  const cells = 5;
+  const cw = nw / cells;
+  for (let i = 0; i < cells; i++)
+    add(arch(nx + i * cw + 2, ntop + nw * 0.42, cw - 4, ntop + nw * 0.42 + cw * 1.2), 'muqarnas');
+  for (let i = 0; i < cells - 1; i++)
+    add(arch(nx + cw * 0.5 + i * cw + 2, ntop + nw * 0.42 + cw * 1.1, cw - 4, ntop + nw * 0.42 + cw * 2.2), 'muqarnas');
+  // внутри ниши: решётчатое окно и дверь
+  const gw = nw * 0.26;
+  windows.push(arch(nx + (nw - gw) / 2, ntop + nw * 1.05, gw, ntop + nw * 1.05 + gw * 1.4));
+  const dw = nw * 0.24;
+  windows.push(arch(nx + (nw - dw) / 2, G - 18 - dw * 1.7, dw, G - 18));
+  return { nx, nw, ntop, band };
+}
+
+/** Минарет: сужающийся ствол, изразцовые пояса, балкон-шарафа и фонарик */
+function minaret(cx: number, top: number, wb: number) {
+  const wt = wb * 0.82;
+  const body = `M${f(cx - wb / 2)} ${G}L${f(cx - wt / 2)} ${f(top)}H${f(cx + wt / 2)}L${f(cx + wb / 2)} ${G}Z`;
+  add(body, 'minaret', true);
+  for (const t of [0.18, 0.42, 0.66]) {
+    const y = top + (G - top) * t;
+    const hw = (wt + (wb - wt) * t) / 2;
+    add(rect(cx - hw, y, hw * 2, 10), 'band-tile');
+  }
+  const gal = `M${f(cx - wt * 0.78)} ${f(top)}H${f(cx + wt * 0.78)}L${f(cx + wt * 0.6)} ${f(top - 16)}H${f(cx - wt * 0.6)}Z`;
+  add(gal, 'gallery', true);
+  add(rect(cx - wt * 0.42, top - 30, wt * 0.84, 14), 'minaret', true);
+  add(
+    `M${f(cx - wt * 0.42)} ${f(top - 30)}Q${f(cx)} ${f(top - 52)} ${f(cx + wt * 0.42)} ${f(top - 30)}Z`,
+    'dome-s',
+    true,
+  );
+}
+
+/** Купол на барабане; рифлёный — с рёбрами */
+function dome(cx: number, base: number, r: number, h: number, ribbed: boolean) {
+  add(rect(cx - r * 0.86, base, r * 1.72, r * 0.62), 'drum', true);
+  add(rect(cx - r * 0.86, base + r * 0.14, r * 1.72, r * 0.16), 'band-tile');
+  const d = `M${f(cx - r)} ${f(base)}C${f(cx - r * 1.16)} ${f(base - h * 0.55)} ${f(cx - r * 0.42)} ${f(base - h * 0.92)} ${f(cx)} ${f(base - h)}C${f(cx + r * 0.42)} ${f(base - h * 0.92)} ${f(cx + r * 1.16)} ${f(base - h * 0.55)} ${f(cx + r)} ${f(base)}Z`;
+  add(d, 'dome', true);
+  if (ribbed) {
+    let ribs = '';
+    for (let i = 1; i < 10; i++) {
+      const t = i / 10;
+      const bx = cx - r + 2 * r * t;
+      ribs += `M${f(bx)} ${f(base)}Q${f(cx + (bx - cx) * 1.05)} ${f(base - h * 0.62)} ${f(cx)} ${f(base - h)}`;
+    }
+    add(ribs, 'ribs');
+  } else {
+    add(
+      `M${f(cx - r * 0.55)} ${f(base - h * 0.2)}Q${f(cx - r * 0.62)} ${f(base - h * 0.7)} ${f(cx - r * 0.12)} ${f(base - h * 0.92)}`,
+      'shine',
+    );
+  }
+  add(`M${f(cx)} ${f(base - h)}V${f(base - h - 16)}`, 'finial');
+}
+
+/** Солнечный диск с лучами — мотив тимпана Шердора */
+function sun(cx: number, cy: number, r: number) {
+  let rays = '';
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    rays += `M${f(cx + Math.cos(a) * r * 1.25)} ${f(cy + Math.sin(a) * r * 1.25)}L${f(cx + Math.cos(a) * r * 1.75)} ${f(cy + Math.sin(a) * r * 1.75)}`;
+  }
+  add(rays, 'sun-rays');
+  add(`M${f(cx - r)} ${f(cy)}a${f(r)} ${f(r)} 0 1 0 ${f(r * 2)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-r * 2)} 0Z`, 'sun');
+}
+
+if (kind === 'ulugbek') {
+  dome(84, 232, 22, 40, false);
+  dome(356, 232, 22, 40, false);
+  add(rect(40, 230, 360, G - 230), 'brick', true);
+  add(rect(40, 230, 360, 10), 'cornice');
+  for (const x of [66, 334]) {
+    hujra(x, 268, 40, 70);
+    hujra(x, 360, 40, 74);
+  }
+  pishtaq(120, 92, 200);
+  minaret(40, 46, 36);
+  minaret(400, 46, 36);
+} else if (kind === 'sherdor') {
+  dome(96, 176, 40, 74, true);
+  dome(344, 176, 40, 74, true);
+  add(rect(40, 236, 360, G - 236), 'brick', true);
+  add(rect(40, 236, 360, 10), 'cornice');
+  for (const x of [66, 334]) {
+    hujra(x, 272, 40, 68);
+    hujra(x, 362, 40, 72);
+  }
+  const p = pishtaq(120, 104, 200);
+  // солнечные диски в пазухах над аркой — как на мозаике тимпана Шердора
+  sun(120 + p.band + 16, 104 + p.band + 18, 9);
+  sun(320 - p.band - 16, 104 + p.band + 18, 9);
+  minaret(40, 118, 32);
+  minaret(400, 118, 32);
+} else {
+  dome(140, 206, 64, 100, false);
+  add(rect(20, 250, 560, G - 250), 'brick', true);
+  add(rect(20, 250, 560, 10), 'cornice');
+  for (const x of [54, 102, 150, 414, 462, 510]) {
+    hujra(x, 284, 36, 62);
+    hujra(x, 368, 36, 68);
+  }
+  pishtaq(220, 132, 160);
+  for (const cx of [26, 574]) {
+    add(`M${cx - 11} ${G}L${cx - 9} 222H${cx + 9}L${cx + 11} ${G}Z`, 'minaret', true);
+    add(`M${cx - 10} 222Q${cx} 200 ${cx + 10} 222Z`, 'dome-s', true);
+  }
+}
+add(rect(0, G - 18, W, 18), 'plinth', true);
+
+const tile = generateGirih({ tiling: 'octagon-square', contactAngle: 67.5, cell: 7, cols: 1, rows: 1 });
 ---
 
-<svg class:list={['facade', `facade--${kind}`]} viewBox={vb} role="img" aria-label={label}>
+<svg class:list={['facade', `facade--${kind}`]} viewBox={`0 0 ${W} ${G}`} role="img" aria-label={label}>
   <defs>
-    <g id={id}>
-      {kind === 'ulugbek' && (
-        <>
-          <rect x="40" y="190" width="320" height="220" />
-          <rect x="110" y="80" width="180" height="330" />
-          <path d="M16 410V44H44V410ZM356 410V44H384V410Z" />
-        </>
-      )}
-      {kind === 'sherdor' && (
-        <>
-          <rect x="40" y="190" width="320" height="220" />
-          <rect x="110" y="80" width="180" height="330" />
-          <path d="M22 410V96H48V410ZM352 410V96H378V410Z" />
-          <path d="M42 190V140H98V190ZM302 190V140H358V190Z" />
-          <path d="M36 140C34 100 52 76 70 68C88 76 106 100 104 140ZM296 140C294 100 312 76 330 68C348 76 366 100 364 140Z" />
-        </>
-      )}
-      {kind === 'tilyakori' && (
-        <>
-          <rect x="20" y="200" width="480" height="210" />
-          <rect x="190" y="120" width="140" height="290" />
-          <path d="M80 200V150H180V200Z" />
-          <path d="M72 150C70 98 98 66 130 56C162 66 190 98 188 150Z" />
-          <path d="M14 410V176H38V410ZM482 410V176H506V410Z" />
-        </>
-      )}
-    </g>
+    <pattern id={`${id}-tile`} width={tile.width} height={tile.height} patternUnits="userSpaceOnUse">
+      <rect width={tile.width} height={tile.height} class="tile-bg" />
+      <path d={tile.rings.join('')} class="tile-line" />
+    </pattern>
+    <pattern id={`${id}-brick`} width="16" height="8" patternUnits="userSpaceOnUse">
+      <rect width="16" height="8" class="brick-bg" />
+      <path d="M0 7.5H16M8 0V4M0 4V8M16 4V8" class="brick-line" />
+    </pattern>
+    <linearGradient id={`${id}-niche`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="niche-top" />
+      <stop offset="1" class="niche-bottom" />
+    </linearGradient>
+    <linearGradient id={`${id}-dome`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" class="dome-hi" />
+      <stop offset="0.55" class="dome-mid" />
+      <stop offset="1" class="dome-lo" />
+    </linearGradient>
+    <linearGradient id={`${id}-cyl`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" class="cyl-lo" />
+      <stop offset="0.35" class="cyl-hi" />
+      <stop offset="1" class="cyl-lo" />
+    </linearGradient>
   </defs>
 
-  <use href={`#${id}`} class="body" />
-  <g class="lines">
-    {kind !== 'tilyakori' ? (
-      <>
-        <path d="M122 410V92H278V410" />
-        <path d={arch(140, 150, 120, 260)} />
-        <path d={niches([58, 300], [230, 320], 42, 60)} />
-        {kind === 'sherdor' && <path d="M70 68V52M330 68V52" />}
-      </>
-    ) : (
-      <>
-        <path d="M202 410V132H318V410" />
-        <path d={arch(220, 190, 80, 220)} />
-        <path d={niches([40, 92, 144, 352, 404, 456], [226, 318], 28, 62)} />
-        <path d="M130 56V40" />
-      </>
-    )}
+  <g
+    style={`--tile: url(#${id}-tile); --brick: url(#${id}-brick); --niche: url(#${id}-niche); --dome: url(#${id}-dome); --cyl: url(#${id}-cyl)`}
+  >
+    {shapes.map((s) => (
+      <path d={s.d} class={s.cls} />
+    ))}
   </g>
-  <g class="glaze">
-    {kind === 'ulugbek' && <path d="M110 80H290V92H110ZM16 120H44V132H16ZM356 120H384V132H356Z" />}
-    {kind === 'sherdor' && (
-      <>
-        <path d="M36 140C34 100 52 76 70 68C88 76 106 100 104 140ZM296 140C294 100 312 76 330 68C348 76 366 100 364 140Z" />
-        <circle cx="200" cy="130" r="16" class="sun" />
-      </>
-    )}
-    {kind === 'tilyakori' && <path d="M72 150C70 98 98 66 130 56C162 66 190 98 188 150Z" />}
-  </g>
-  <use href={`#${id}`} class="tint" data-tint />
-  <g class="windows" data-windows>
-    {kind !== 'tilyakori' ? (
-      <path d={`${niches([64, 306], [250, 340], 30, 40)}M180 370H220V410H180Z`} />
-    ) : (
-      <path d={`${niches([45, 97, 149, 357, 409, 461], [244, 336], 18, 44)}M248 360H272V410H248Z`} />
-    )}
-  </g>
+  <path class="tint" d={silhouette.join('')} data-tint />
+  <path class="windows" d={windows.join('')} data-windows />
 </svg>
 
 <style>
@@ -91,23 +208,121 @@ const vb = kind === 'tilyakori' ? '0 0 520 420' : '0 0 400 420';
     height: auto;
     overflow: visible;
   }
-  .body {
-    fill: #cdb98f;
+  .facade :global(path) {
+    stroke-linejoin: round;
   }
-  .lines {
+  .facade :global(.brick) {
+    fill: var(--brick);
+    stroke: #5c4730;
+    stroke-width: 0.8;
+  }
+  .facade :global(.brick-bg) {
+    fill: #b99c6c;
+  }
+  .facade :global(.brick-line) {
     fill: none;
-    stroke: #6b5636;
+    stroke: #a4875a;
+    stroke-width: 0.6;
+  }
+  .facade :global(.frame-tile),
+  .facade :global(.band-tile) {
+    fill: var(--tile);
+    fill-rule: evenodd;
+  }
+  .facade :global(.tile-bg) {
+    fill: #1d3f8a;
+  }
+  .facade :global(.tile-line) {
+    fill: none;
+    stroke: #3cc4c0;
+    stroke-width: 0.7;
+  }
+  .facade :global(.cornice) {
+    fill: #1e9aa0;
+  }
+  .facade :global(.niche-rim) {
+    fill: #e2cfa4;
+  }
+  .facade :global(.niche) {
+    fill: var(--niche);
+  }
+  .facade :global(.niche-top) {
+    stop-color: #1a130d;
+  }
+  .facade :global(.niche-bottom) {
+    stop-color: #4a3a27;
+  }
+  .facade :global(.muqarnas) {
+    fill: none;
+    stroke: #c9a86a;
+    stroke-width: 0.6;
+    opacity: 0.45;
+  }
+  .facade :global(.minaret) {
+    fill: var(--cyl);
+    stroke: #5c4730;
+    stroke-width: 0.8;
+  }
+  .facade :global(.cyl-hi) {
+    stop-color: #d6bd8e;
+  }
+  .facade :global(.cyl-lo) {
+    stop-color: #8d714b;
+  }
+  .facade :global(.gallery) {
+    fill: #1e9aa0;
+    stroke: #0f5f63;
+    stroke-width: 0.8;
+  }
+  .facade :global(.drum) {
+    fill: #a98d5f;
+    stroke: #5c4730;
+    stroke-width: 0.8;
+  }
+  .facade :global(.dome),
+  .facade :global(.dome-s) {
+    fill: var(--dome);
+    stroke: #0f5f63;
+    stroke-width: 0.8;
+  }
+  .facade :global(.dome-hi) {
+    stop-color: #4fd0cb;
+  }
+  .facade :global(.dome-mid) {
+    stop-color: #1e9aa0;
+  }
+  .facade :global(.dome-lo) {
+    stop-color: #0f5f63;
+  }
+  .facade :global(.ribs) {
+    fill: none;
+    stroke: #0d5357;
+    stroke-width: 1.4;
+  }
+  .facade :global(.shine) {
+    fill: none;
+    stroke: #8fe6e1;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0.6;
+  }
+  .facade :global(.finial) {
+    fill: none;
+    stroke: var(--c-gold);
     stroke-width: 2;
-    vector-effect: non-scaling-stroke;
   }
-  .lines :global(path) {
-    vector-effect: non-scaling-stroke;
-  }
-  .glaze {
-    fill: var(--c-turquoise);
-  }
-  .sun {
+  .facade :global(.sun) {
     fill: var(--c-gold);
+  }
+  .facade :global(.sun-rays) {
+    fill: none;
+    stroke: var(--c-gold);
+    stroke-width: 1.6;
+  }
+  .facade :global(.plinth) {
+    fill: #d9c9a6;
+    stroke: #8a7552;
+    stroke-width: 0.8;
   }
   .tint {
     fill: var(--c-night-deep);
@@ -116,5 +331,6 @@ const vb = kind === 'tilyakori' ? '0 0 520 420' : '0 0 400 420';
   .windows {
     fill: var(--c-gold-hi);
     opacity: 0;
+    filter: drop-shadow(0 0 4px rgb(226 180 74 / 0.6));
   }
 </style>

@@ -5,3 +5,4 @@ pnpm-lock.yaml
 src/assets/fonts
 tests/unit/__snapshots__
 docs/design
+scripts/.*

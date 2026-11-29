@@ -5,7 +5,7 @@ import type { Lang } from '../../../data/facts';
 import { t } from '../../../i18n/utils';
 import ChapterHead from '../../ui/ChapterHead.astro';
 import Prose from '../../ui/Prose.astro';
-import { GOODS_ICONS } from './icons';
+import { FRAME, GOODS_ICONS } from './icons';
 
 interface Props {
   entry: CollectionEntry<'chapters'>;
@@ -16,28 +16,33 @@ const { Content } = await render(entry);
 ---
 
 <section id="goods" class="goods" data-scene="goods" aria-labelledby="goods-title">
-  <div class="intro">
-    <ChapterHead lang={lang} id="goods" order={entry.data.order} title={entry.data.title} />
-    <Prose>
-      <Content />
-    </Prose>
-  </div>
   <div class="stage" data-stage>
-    <p class="hint js-only" aria-hidden="true">
-      {t(lang, 'goods.hint')}
-    </p>
-    <div class="viewport" data-viewport role="region" aria-labelledby="goods-title" tabindex="0">
-      <ul class="track" data-track>
-        {entry.data.items.map((item) => (
-          <li class="card" data-card>
-            <svg class="icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-icon>
-              <path d={GOODS_ICONS[item.key] ?? ''} />
-            </svg>
-            <h3>{item.title}</h3>
-            <p>{item.text}</p>
-          </li>
-        ))}
-      </ul>
+    <div class="track" data-track>
+      <div class="intro">
+        <ChapterHead lang={lang} id="goods" order={entry.data.order} title={entry.data.title} />
+        <Prose>
+          <Content />
+        </Prose>
+        <p class="hint js-only" aria-hidden="true">
+          <span class="hint-line"></span>
+          {t(lang, 'goods.hint')}
+        </p>
+      </div>
+      <div class="rail" data-viewport role="region" aria-labelledby="goods-title" tabindex="0">
+        <ul class="cards">
+          {entry.data.items.map((item) => (
+            <li class="card" data-card>
+              <svg class="icon" viewBox="0 0 96 96" aria-hidden="true" focusable="false" data-icon>
+                <path class="frame" d={FRAME} />
+                <path class="main" d={GOODS_ICONS[item.key]?.main ?? ''} />
+                <path class="detail" d={GOODS_ICONS[item.key]?.detail ?? ''} />
+              </svg>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -51,46 +56,89 @@ const { Content } = await render(entry);
   .intro {
     padding: 0 var(--gutter) var(--space-m);
   }
-  .stage {
-    position: relative;
-    padding: 0 0 var(--space-l);
-  }
   .hint {
-    display: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: var(--space-m);
+    color: var(--muted);
+    font-size: var(--fs-small);
   }
-  .viewport {
-    padding: 0 var(--gutter);
+  .hint-line {
+    width: 3rem;
+    height: 1px;
+    background: var(--accent);
   }
-  .viewport:focus-visible {
+  .rail {
+    padding: 0 var(--gutter) var(--space-l);
+  }
+  .rail:focus-visible {
     outline-offset: -2px;
   }
-  .track {
+  .cards {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
     gap: var(--space-m);
   }
   .card {
+    position: relative;
     display: grid;
-    align-content: start;
+    grid-template-rows: minmax(11rem, 1fr) auto auto;
     gap: var(--space-s);
-    padding: var(--space-m) var(--space-s) var(--space-s);
-    border-top: 1px solid var(--accent);
-    background: linear-gradient(var(--bg-raised), transparent 70%);
+    padding: var(--space-m);
+    border: 1px solid var(--line);
+    border-top-color: var(--accent);
+    background: linear-gradient(175deg, var(--bg-raised), transparent 80%);
+    isolation: isolate;
+  }
+  /* Точечная сетка — тот же «песок», что у гириха пролога; гаснет к тексту */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--accent) 30%, transparent) 1px,
+      transparent 1.6px
+    );
+    background-size: 14px 14px;
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 62%);
+    mask-image: linear-gradient(to bottom, #000, transparent 62%);
+    opacity: 0.6;
   }
   .icon {
-    width: clamp(3.5rem, 5vw, 5rem);
+    width: min(78%, 15rem);
     height: auto;
+    align-self: center;
+    justify-self: center;
     fill: none;
+    stroke-linejoin: miter;
+    stroke-linecap: square;
+    overflow: visible;
+  }
+  .icon path {
+    vector-effect: non-scaling-stroke;
+  }
+  .frame {
     stroke: var(--accent);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    stroke-width: 1px;
+    opacity: 0.45;
+  }
+  .main {
+    stroke: var(--accent);
+    stroke-width: 2.25px;
+  }
+  .detail {
+    stroke: var(--fg);
+    stroke-width: 1.5px;
+    opacity: 0.8;
   }
   h3 {
-    font: 800 clamp(2rem, 2.4vw + 1rem, 3.25rem) / 0.9 var(--font-display);
+    font: 800 clamp(2rem, 2.2vw + 1rem, 3rem) / 0.9 var(--font-display);
     text-transform: uppercase;
   }
   .card p {
@@ -98,53 +146,52 @@ const { Content } = await render(entry);
     max-width: 30ch;
   }
 
-  /* Desktop с анимацией: горизонтальная лента внутри вертикального скролла */
+  /* Desktop с анимацией: вступление — первый кадр горизонтальной ленты, карточки идут следом */
+  .goods[data-motion='desktop'] {
+    padding-top: 0;
+  }
   .goods[data-motion='desktop'] .stage {
     height: 100svh;
-    display: grid;
-    align-content: center;
-    padding: var(--header-h) 0 0;
     overflow: hidden;
-  }
-  .goods[data-motion='desktop'] .hint {
-    display: block;
-    padding: 0 var(--gutter) var(--space-s);
-    color: var(--muted);
-    font-size: var(--fs-small);
-  }
-  .goods[data-motion='desktop'] .viewport {
-    padding: 0;
   }
   .goods[data-motion='desktop'] .track {
     display: flex;
+    align-items: center;
+    height: 100%;
     width: max-content;
-    padding: 0 var(--gutter);
+    padding: var(--header-h) var(--gutter) 0;
+    gap: var(--space-l);
+  }
+  .goods[data-motion='desktop'] .intro {
+    width: min(40rem, 40vw);
+    flex: none;
+    padding: 0;
+  }
+  .goods[data-motion='desktop'] .rail {
+    padding: 0;
+  }
+  .goods[data-motion='desktop'] .cards {
+    display: flex;
     gap: var(--space-m);
   }
   .goods[data-motion='desktop'] .card {
-    width: clamp(20rem, 28vw, 26rem);
-    min-height: min(30rem, 62svh);
-    grid-template-rows: 1fr auto auto;
-  }
-  .goods[data-motion='desktop'] .icon {
-    width: clamp(6rem, 9vw, 9rem);
-    align-self: center;
-    justify-self: center;
+    width: clamp(18rem, 24vw, 23rem);
+    height: min(36rem, 74svh);
   }
 
-  /* Телефон: нативная горизонтальная прокрутка со снапом */
+  /* Телефон: нативная горизонтальная прокрутка карточек со снапом */
   @media (max-width: 767px) {
-    .viewport {
+    .rail {
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
-      padding: 0;
+      padding: 0 0 var(--space-l);
     }
-    .viewport::-webkit-scrollbar {
+    .rail::-webkit-scrollbar {
       display: none;
     }
-    .track {
+    .cards {
       display: flex;
       width: max-content;
       padding: 0 var(--gutter);
@@ -154,12 +201,6 @@ const { Content } = await render(entry);
       width: min(78vw, 20rem);
       scroll-snap-align: start;
       scroll-margin-left: var(--gutter);
-    }
-    .hint {
-      display: block;
-      padding: 0 var(--gutter) var(--space-s);
-      color: var(--muted);
-      font-size: var(--fs-small);
     }
   }
 </style>

@@ -84,7 +84,7 @@ const tabs = [
     padding-top: var(--space-l);
   }
   .intro {
-    padding: 0 var(--gutter) var(--space-m);
+    padding: 0 var(--gutter) var(--space-s);
   }
   .stage {
     display: grid;
@@ -166,6 +166,8 @@ const tabs = [
   }
   .paper[data-motion='scroll'] .stage {
     min-height: 100svh;
+    align-content: start;
+    align-items: start;
     padding-top: calc(var(--header-h) + var(--space-m));
   }
 
