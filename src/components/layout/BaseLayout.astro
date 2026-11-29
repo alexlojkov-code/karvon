@@ -5,7 +5,6 @@ import '../../styles/utilities.css';
 import fsec800 from '../../assets/fonts/fsec-800.woff2?url';
 import fs400 from '../../assets/fonts/fs-400.woff2?url';
 import Header from './Header.astro';
-import Footer from './Footer.astro';
 import SkipLink from './SkipLink.astro';
 import { LANGS, type Lang } from '../../data/facts';
 import { LANG_NAMES } from '../../i18n/ui';
@@ -91,6 +90,5 @@ const ogImage = abs(`${base.replace(/\/$/, '')}/og/${lang}.png`);
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} />
   </body>
 </html>

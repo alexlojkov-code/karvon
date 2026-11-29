@@ -2,8 +2,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import type { Lang } from '../../../data/facts';
-import { GITHUB_URL } from '../../../data/site';
-import { localizedPath, t } from '../../../i18n/utils';
 import { generateGirih } from '../../../lib/girih';
 import ChapterHead from '../../ui/ChapterHead.astro';
 import FactCard from '../../ui/FactCard.astro';
@@ -17,7 +15,6 @@ interface Props {
 }
 const { entry, lang } = Astro.props;
 const { Content } = await render(entry);
-const base = import.meta.env.BASE_URL;
 const orn = generateGirih({
   tiling: 'octagon-square',
   contactAngle: 67.5,
@@ -43,13 +40,6 @@ const orn = generateGirih({
     </div>
     <Photo lang={lang} id="registan" class="photo-registan" sizes="(min-width: 900px) 56vw, 100vw" />
     <p class="end">{entry.data.labels.end}</p>
-    <nav class="cta" aria-label={t(lang, 'footer.about')}>
-      <a href={localizedPath(lang, '/about/', base)}>{t(lang, 'footer.about')}</a>
-      <a href={localizedPath(lang, '/sources/', base)}>{t(lang, 'footer.sources')}</a>
-      <a href={GITHUB_URL} rel="noopener">
-        GitHub
-      </a>
-    </nav>
   </div>
 </section>
 
@@ -88,35 +78,6 @@ const orn = generateGirih({
     font: 300 var(--fs-h2) / 0.9 var(--font-display);
     text-transform: uppercase;
     max-width: none;
-  }
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-    margin-top: var(--space-m);
-  }
-  .cta a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 3rem;
-    padding: 0 1.25rem;
-    border: 1px solid var(--accent);
-    color: var(--fg);
-    text-decoration: none;
-    font-weight: 500;
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-  .cta a:first-child {
-    background: var(--accent);
-    color: var(--c-night);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .cta a:hover {
-      background: var(--accent);
-      color: var(--c-night);
-    }
   }
   @media (max-width: 899px) {
     .inner {
