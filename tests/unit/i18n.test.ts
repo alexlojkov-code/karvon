@@ -6,7 +6,7 @@ describe('i18n utils', () => {
   it('detects the language from the path', () => {
     expect(getLangFromPath('/')).toBe('ru');
     expect(getLangFromPath('/en/')).toBe('en');
-    expect(getLangFromPath('/uz/about/')).toBe('uz');
+    expect(getLangFromPath('/uz/sources/')).toBe('uz');
     expect(getLangFromPath('/karvon/en/', '/karvon/')).toBe('en');
     expect(getLangFromPath('/enigma/')).toBe('ru');
   });
@@ -14,12 +14,12 @@ describe('i18n utils', () => {
   it('builds localized paths with and without a base', () => {
     expect(localizedPath('ru', '/')).toBe('/');
     expect(localizedPath('en', '/')).toBe('/en/');
-    expect(localizedPath('uz', '/about/')).toBe('/uz/about/');
+    expect(localizedPath('uz', '/sources/')).toBe('/uz/sources/');
     expect(localizedPath('en', '/sources/', '/karvon/')).toBe('/karvon/en/sources/');
   });
 
   it('strips the language from a path', () => {
-    expect(unlocalizedPath('/en/about/')).toBe('/about/');
+    expect(unlocalizedPath('/en/sources/')).toBe('/sources/');
     expect(unlocalizedPath('/uz/')).toBe('/');
     expect(unlocalizedPath('/karvon/uz/sources/', '/karvon/')).toBe('/sources/');
   });

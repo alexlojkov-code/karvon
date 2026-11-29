@@ -152,11 +152,10 @@ karvon/
 │  ├─ views/                 # общие представления: Home.astro, About.astro, Sources.astro
 │  ├─ pages/
 │  │  ├─ index.astro         # тонкие обёртки: <Home lang="ru" />
-│  │  ├─ about.astro
 │  │  ├─ sources.astro
 │  │  ├─ 404.astro
-│  │  ├─ en/{index,about,sources}.astro
-│  │  └─ uz/{index,about,sources}.astro
+│  │  ├─ en/{index,sources}.astro
+│  │  └─ uz/{index,sources}.astro
 │  ├─ scripts/motion/
 │  │  ├─ boot.ts
 │  │  ├─ lenis.ts
@@ -388,7 +387,7 @@ mm.add(
 
 ### S8 — Эпилог
 
-- **Разметка:** факт `unesco`, финальный текст, CTA-ссылки: «Как это сделано», «Источники», GitHub, портфолио, контакт.
+- **Разметка:** факт `unesco`, финальный текст, заключительная строка «Конец пути»; ссылок и кнопок нет.
 - **Анимация:** орнамент пролога появляется снова и «замыкается» (DrawSVG в обратную сторону); без pin.
 
 ---
@@ -573,7 +572,7 @@ export const FACT_IDS = Object.keys(FACTS) as [keyof typeof FACTS, ...(keyof typ
 
 | #   | Сценарий                                                                                      |
 | --- | --------------------------------------------------------------------------------------------- |
-| 1   | Все страницы (ru/en/uz, about, sources, 404) открываются без ошибок в консоли                 |
+| 1   | Все страницы (ru/en/uz, sources, 404) открываются без ошибок в консоли                        |
 | 2   | Клик по главе в навигации → хеш в URL, секция во вьюпорте, `aria-current` обновлён            |
 | 3   | Скриншоты сцен при прогрессе 0 / 50 / 100% через `window.__karvon.seek()` (desktop + mobile)  |
 | 4   | `reducedMotion: 'reduce'` → нет `.pin-spacer`, весь текст видим                               |
@@ -629,7 +628,7 @@ export const FACT_IDS = Object.keys(FACTS) as [keyof typeof FACTS, ...(keyof typ
 | **P8** Что везли                      | Сцена S3                                                                                                                                                                              | Приёмка S3                                                                    |
 | **P9** Бумага                         | Сцена S4                                                                                                                                                                              | Приёмка S4                                                                    |
 | **P10** Улугбек                       | Сцена S6 (canvas)                                                                                                                                                                     | Приёмка S6                                                                    |
-| **P11** EN + UZ + страницы → **v1.0** | EN- и UZ-тексты; `/about`, `/sources`; фото; SEO, OG, sitemap, JSON-LD                                                                                                                | **v1.0**: все e2e и бюджеты зелёные                                           |
+| **P11** EN + UZ + страницы → **v1.0** | EN- и UZ-тексты; `/sources`; фото; SEO, OG, sitemap, JSON-LD                                                                                                                          | **v1.0**: все e2e и бюджеты зелёные                                           |
 
 ### 14.2 Чек-лист закрытия фазы
 

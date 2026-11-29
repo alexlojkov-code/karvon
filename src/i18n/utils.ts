@@ -20,7 +20,7 @@ export function getLangFromPath(pathname: string, base = '/'): Lang {
   return isLang(first) ? first : DEFAULT_LANG;
 }
 
-/** Путь страницы без языкового префикса: «/en/about/» → «/about/». */
+/** Путь страницы без языкового префикса: «/en/sources/» → «/sources/». */
 export function unlocalizedPath(pathname: string, base = '/'): string {
   const p = stripBase(pathname, base);
   const parts = p.split('/');
@@ -29,7 +29,7 @@ export function unlocalizedPath(pathname: string, base = '/'): string {
   return out.startsWith('/') ? out : `/${out}`;
 }
 
-/** Локализованный путь с учётом base: localizedPath('en', '/about/') → «/en/about/». */
+/** Локализованный путь с учётом base: localizedPath('en', '/sources/') → «/en/sources/». */
 export function localizedPath(lang: Lang, path = '/', base = '/'): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
   const withLang = lang === DEFAULT_LANG ? clean : `/${lang}${clean === '/' ? '/' : clean}`;

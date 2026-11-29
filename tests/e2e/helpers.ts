@@ -1,16 +1,6 @@
 import type { ConsoleMessage, Page } from '@playwright/test';
 
-export const PAGES = [
-  '/',
-  '/en/',
-  '/uz/',
-  '/about/',
-  '/en/about/',
-  '/uz/about/',
-  '/sources/',
-  '/en/sources/',
-  '/uz/sources/',
-];
+export const PAGES = ['/', '/en/', '/uz/', '/sources/', '/en/sources/', '/uz/sources/'];
 export const SCENES = [
   'prologue',
   'road',

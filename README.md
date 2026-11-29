@@ -36,7 +36,7 @@ pnpm lint && pnpm check && pnpm test && pnpm test:e2e && pnpm lhci
 
 ## Документы
 
-[PRD](docs/PRD.md) · [SPEC](docs/SPEC.md) · [ADR](docs/adr/) · страница [«Как это сделано»](https://karvon-uz.vercel.app/about/)
+[PRD](docs/PRD.md) · [SPEC](docs/SPEC.md) · [ADR](docs/adr/)
 
 ## Лицензии
 

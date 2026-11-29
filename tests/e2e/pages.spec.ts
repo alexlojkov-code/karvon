@@ -8,7 +8,7 @@ test.describe('pages', () => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(200);
       await expect(page.locator('h1')).toHaveCount(1);
-      if (path.endsWith('/') && !path.includes('about') && !path.includes('sources')) await ready(page);
+      if (!path.includes('sources')) await ready(page);
       expect(errors).toEqual([]);
     });
   }
