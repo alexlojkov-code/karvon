@@ -1,5 +1,4 @@
 import { gsap } from 'gsap';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import type { Conditions, Scene } from '../../../scripts/motion/types';
 import { BREAKPOINTS } from '../../../scripts/motion/types';
 
@@ -76,8 +75,7 @@ export const road: Scene = {
 
       // Мобильный: карта следует за караваном, мини-карта показывает весь путь
       if (isMobile && pan) {
-        const raw = MotionPathPlugin.getRawPath(route);
-        MotionPathPlugin.cacheRawPathMeasurements(raw);
+        const total = route.getTotalLength();
         const svg = route.ownerSVGElement;
         const vb = svg?.viewBox.baseVal;
         const frame = pan.parentElement;
@@ -86,7 +84,7 @@ export const road: Scene = {
         const setY = gsap.quickSetter(pan, 'y', 'px');
         const update = () => {
           if (!vb || !frame) return;
-          const pt = MotionPathPlugin.getPositionOnPath(raw, follow.p);
+          const pt = route.getPointAtLength(follow.p * total);
           const w = pan.offsetWidth;
           const h = pan.offsetHeight;
           const fx = (pt.x / vb.width) * w;

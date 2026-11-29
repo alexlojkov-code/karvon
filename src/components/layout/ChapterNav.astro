@@ -74,7 +74,6 @@ const { lang, chapters } = Astro.props;
       background-color var(--dur-fast) var(--ease-out),
       transform var(--dur-fast) var(--ease-out);
   }
-  a:hover .label,
   a:focus-visible .label,
   a[aria-current] .label {
     opacity: 1;
@@ -87,9 +86,13 @@ const { lang, chapters } = Astro.props;
     background: currentColor;
     transform: rotate(45deg) scale(1.25);
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     a:hover {
       color: var(--fg);
+    }
+    a:hover .label {
+      opacity: 1;
+      transform: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {

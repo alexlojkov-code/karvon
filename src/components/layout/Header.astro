@@ -54,7 +54,7 @@ const home = localizedPath(lang, '/', import.meta.env.BASE_URL);
     position: fixed;
     inset: 0 0 auto 0;
     z-index: var(--z-header);
-    height: var(--header-h);
+    height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -134,6 +134,23 @@ const home = localizedPath(lang, '/', import.meta.env.BASE_URL);
     }
   }
 
+  @media (max-width: 374px) {
+    .site-header {
+      gap: 0.25rem;
+    }
+    .tools {
+      gap: 0.3rem;
+    }
+    .logo {
+      font-size: 1.2rem;
+    }
+    .chapter-menu summary {
+      padding: 0.4rem 0.55rem;
+    }
+    .tools :global(.lang a) {
+      padding: 0.4rem 0.4rem;
+    }
+  }
   .progress {
     position: absolute;
     left: 0;

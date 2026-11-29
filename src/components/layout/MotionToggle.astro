@@ -8,13 +8,27 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<button class="motion-toggle js-only" type="button" aria-pressed="true" data-motion-toggle>
-  <span class="on">{t(lang, 'motion.on')}</span>
-  <span class="off">{t(lang, 'motion.off')}</span>
+<button
+  class="motion-toggle js-only"
+  type="button"
+  aria-pressed="true"
+  aria-label={t(lang, 'motion.label')}
+  data-motion-toggle
+>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path class="wave" d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0" />
+    <path class="slash" d="M4 20 20 4" />
+  </svg>
+  <span class="txt on">{t(lang, 'motion.on')}</span>
+  <span class="txt off">{t(lang, 'motion.off')}</span>
 </button>
 
 <style>
   .motion-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
     background: none;
     border: 1px solid var(--line-strong);
     border-radius: 4px;
@@ -22,8 +36,22 @@ const { lang } = Astro.props;
     cursor: pointer;
     white-space: nowrap;
   }
-  .motion-toggle:hover {
-    border-color: var(--accent);
+  @media (hover: hover) and (pointer: fine) {
+    .motion-toggle:hover {
+      border-color: var(--accent);
+    }
+  }
+  .icon {
+    display: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .slash {
+    display: none;
   }
   .off {
     display: none;
@@ -34,9 +62,27 @@ const { lang } = Astro.props;
   :global(html.motion-off) .off {
     display: inline;
   }
-  @media (max-width: 420px) {
+  :global(html.motion-off) .slash {
+    display: inline;
+  }
+  /* Узкий экран: иконка вместо текста, подпись остаётся для скринридеров */
+  @media (max-width: 559px) {
     .motion-toggle {
-      padding: 0.4rem 0.5rem;
+      padding: 0.4rem;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      justify-content: center;
+    }
+    .icon {
+      display: block;
+    }
+    .txt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 </style>

@@ -230,6 +230,9 @@ const metrics = [
     display: grid;
     gap: var(--space-l);
   }
+  .tech > li {
+    min-width: 0;
+  }
   .tech h3 {
     display: flex;
     align-items: baseline;
@@ -246,6 +249,7 @@ const metrics = [
     margin-bottom: var(--space-s);
   }
   .tech :global(pre) {
+    max-width: 100%;
     padding: 1rem 1.25rem;
     font-size: 0.875rem;
     line-height: 1.55;

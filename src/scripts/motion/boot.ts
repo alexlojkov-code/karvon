@@ -27,18 +27,22 @@ export async function boot(scenes: readonly Scene[]): Promise<void> {
   // SplitText до загрузки шрифтов режет строки неверно
   await document.fonts.ready;
 
+  // Позицию восстанавливаем сами: браузер не знает про pin-spacer'ы
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   // Хеш главы читаем до старта: навигация перезапишет адрес активной главой
   const initialHash = decodeURIComponent(location.hash.slice(1));
   let running = start(scenes, debug);
   html.classList.add('motion-ready');
   // pin-spacer'ы сдвинули разметку — возвращаемся к главе из адреса
-  const target = initialHash ? document.getElementById(initialHash) : null;
-  if (target) {
-    const y = target.getBoundingClientRect().top + window.scrollY;
+  const jumpTo = (id: string | null) => {
+    const el = id ? document.getElementById(id) : null;
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY;
     running.smooth?.lenis.scrollTo(y, { immediate: true, force: true });
     window.scrollTo(0, y);
     ScrollTrigger.update();
-  }
+  };
+  jumpTo(initialHash);
   const unmountDebug = debug ? mountDebug() : null;
 
   const restart = () => {
@@ -46,10 +50,10 @@ export async function boot(scenes: readonly Scene[]): Promise<void> {
     const anchor = currentChapter();
     stop(running);
     running = start(scenes, debug);
-    // после пересборки pin-spacer'ов возвращаемся к той же главе
-    if (anchor) document.getElementById(anchor)?.scrollIntoView({ block: 'start' });
-    else window.scrollTo(0, y);
     ScrollTrigger.refresh();
+    // после пересборки pin-spacer'ов возвращаемся к той же главе
+    if (anchor) jumpTo(anchor);
+    else window.scrollTo(0, y);
   };
 
   const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
@@ -62,7 +66,15 @@ export async function boot(scenes: readonly Scene[]): Promise<void> {
   });
   onReducedMotionChange(restart);
 
-  window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+  // После загрузки картинок пересчитываем триггеры и снова встаём на главу из адреса
+  // (если читатель уже ушёл в другую главу — не дёргаем)
+  const onLoad = () => {
+    const stay = initialHash && currentChapter() === initialHash;
+    ScrollTrigger.refresh();
+    if (stay) jumpTo(initialHash);
+  };
+  if (document.readyState === 'complete') onLoad();
+  else window.addEventListener('load', onLoad, { once: true });
 
   if (import.meta.env.PUBLIC_TEST_HOOKS === 'true') {
     (window as unknown as { __karvon: unknown }).__karvon = {

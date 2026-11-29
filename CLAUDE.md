@@ -11,7 +11,7 @@
 
 ## Команды
 
-- pnpm dev — дев-сервер (порт 5260)
+- pnpm dev — дев-сервер (в .claude/launch.json родительской папки — порт 5260)
 - pnpm build && pnpm preview — прод-сборка
 - pnpm lint · pnpm check · pnpm test · pnpm test:e2e · pnpm lhci
 - pnpm лежит в ~/.local/bin

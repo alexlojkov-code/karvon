@@ -123,7 +123,13 @@ const { Content } = await render(entry);
   }
   .goods[data-motion='desktop'] .card {
     width: clamp(20rem, 28vw, 26rem);
-    min-height: 26rem;
+    min-height: min(30rem, 62svh);
+    grid-template-rows: 1fr auto auto;
+  }
+  .goods[data-motion='desktop'] .icon {
+    width: clamp(6rem, 9vw, 9rem);
+    align-self: center;
+    justify-self: center;
   }
 
   /* Телефон: нативная горизонтальная прокрутка со снапом */

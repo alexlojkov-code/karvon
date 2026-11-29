@@ -129,6 +129,7 @@ const stars = generateStars(140, 1660).map((s) => ({
     font: 800 clamp(3.5rem, 8vw, 8rem) / 1 var(--font-display);
     color: var(--accent);
     max-width: none;
+    text-shadow: 0 2px 24px rgb(6 9 23 / 0.55);
   }
   .row {
     display: grid;
@@ -175,7 +176,12 @@ const stars = generateStars(140, 1660).map((s) => ({
   }
   @media (max-width: 767px) {
     .square {
-      padding: var(--space-l) 0.5rem var(--space-s);
+      min-height: 0;
+      padding: 6.5rem 0.5rem var(--space-s);
+    }
+    .row {
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 0.35rem;
     }
     .cap {
       padding: 0.3rem 0.2rem;

@@ -112,8 +112,32 @@
     text-underline-offset: 0.2em;
   }
 
-  a:hover {
-    color: var(--accent);
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: var(--accent);
+    }
+  }
+
+  /* Контролы: мгновенный тап без задержки двойного касания, без выделения текста при долгом нажатии */
+  button,
+  summary,
+  [role='tab'],
+  .site-header a,
+  .chapter-nav a {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  button,
+  summary,
+  [role='tab'] {
+    transition: transform 120ms var(--ease-out);
+  }
+  button:active,
+  summary:active,
+  [role='tab']:active {
+    transform: scale(0.97);
   }
 
   img,

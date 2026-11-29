@@ -56,7 +56,9 @@ const note = 'note' in fact ? fact.note : undefined;
     color: var(--muted);
     padding: 0.35rem 0;
   }
-  .src:hover {
-    color: var(--accent);
+  @media (hover: hover) and (pointer: fine) {
+    .src:hover {
+      color: var(--accent);
+    }
   }
 </style>
