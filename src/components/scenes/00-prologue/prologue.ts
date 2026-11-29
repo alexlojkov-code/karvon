@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import type { Conditions, Scene } from '../../../scripts/motion/types';
 import { BREAKPOINTS } from '../../../scripts/motion/types';
@@ -36,6 +37,52 @@ export const prologue: Scene = {
       });
       if (orn) scroll.to(orn, { rotation: isMobile ? 0 : 15, scale: 1.2, transformOrigin: '50% 50%' }, 0);
       scroll.to(root.querySelector('.title'), { yPercent: -30 }, 0);
+
+      // 3. Живой узор: точки текут вдоль линий, как караваны по дорогам (соседние кольца — навстречу),
+      //    и раз в несколько секунд от центра к краю проходит волна света.
+      //    Пунктир «0 4.6»: сдвиг на один период — бесшовный цикл.
+      const PERIOD = 4.6;
+      const flow = gsap.to(dots, {
+        strokeDashoffset: (i: number) => (i % 2 ? PERIOD : -PERIOD),
+        duration: isMobile ? 2.4 : 1.8,
+        ease: 'none',
+        repeat: -1,
+        paused: true,
+        autoRound: false, // доли пикселя: без округления движение плавное
+      });
+      const wave = gsap.timeline({ repeat: -1, repeatDelay: 2.2, paused: true });
+      dots.forEach((d, i) => {
+        const base = Number(d.getAttribute('opacity') ?? 1);
+        wave.to(
+          d,
+          { opacity: Math.min(1, base + 0.4), duration: 0.45, ease: 'sine.out', yoyo: true, repeat: 1 },
+          i * 0.11,
+        );
+      });
+
+      // Крутится только пока пролог на экране и после вступления
+      let visible = true;
+      let introDone = false;
+      const sync = () => {
+        const on = visible && introDone;
+        flow.paused(!on);
+        wave.paused(!on);
+      };
+      intro.eventCallback('onComplete', () => {
+        introDone = true;
+        // Метка для тестов: вступление закончилось, текст в финальном контрасте
+        gsap.set(root, { attr: { 'data-intro': 'done' } });
+        sync();
+      });
+      ScrollTrigger.create({
+        trigger: root,
+        start: 'top bottom',
+        end: 'bottom top',
+        onToggle: (self) => {
+          visible = self.isActive;
+          sync();
+        },
+      });
     });
     return () => {};
   },
