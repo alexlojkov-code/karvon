@@ -67,6 +67,44 @@
     color: var(--fg);
   }
 
+  /* Фон страницы с JS — закреплённый слой: ночь проявляется поверх бумаги одной непрозрачностью */
+  .world-bg {
+    display: none;
+  }
+  :root.js .world-bg {
+    display: block;
+  }
+  :root.js body,
+  :root.js main [data-world] {
+    background-color: transparent;
+  }
+  .world-bg,
+  .world-bg > * {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  .world-bg {
+    z-index: -1;
+    background: var(--c-paper);
+  }
+  .world-night {
+    background: var(--c-night);
+    opacity: 0;
+    will-change: opacity;
+  }
+  [data-world='night'] .world-night {
+    opacity: 1;
+  }
+  .world-sky {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not(.motion-off) .world-night {
+      transition: opacity 0.6s var(--ease-out);
+    }
+  }
+
   /* Сетка-подложка хроники: четыре колонки по всей странице */
   body::before {
     content: '';
@@ -76,6 +114,10 @@
     z-index: 0;
     background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 25% 100%;
     opacity: 0.45;
+  }
+  /* с JS главы прозрачные, и сетка легла бы поверх сцен */
+  :root.js body::before {
+    display: none;
   }
 
   h1,

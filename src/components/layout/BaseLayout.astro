@@ -88,6 +88,10 @@ const ogImage = abs(`${base.replace(/\/$/, '')}/og/${lang}.png`);
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body data-lang={lang}>
+    <div class="world-bg" aria-hidden="true">
+      <div class="world-night"></div>
+      <div class="world-sky" data-world-sky></div>
+    </div>
     <SkipLink label={t(lang, 'skip.toContent')} />
     <Header lang={lang} path={path} chapters={chapters} motion={motion} />
     <main id="main" tabindex="-1">

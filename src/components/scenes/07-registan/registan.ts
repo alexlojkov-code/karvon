@@ -18,16 +18,43 @@ const mixLightAccent = gsap.utils.interpolate('#ffe3a8', '#e2b44a');
 const FLIP = 0.5;
 const PROPS = ['--bg', '--bg-raised', '--fg', '--accent'] as const;
 
-/** Пишет палитру на <html>; на нуле убирает её — дальше снова правит мир главы */
+const STEPS = 6;
+let step = '';
+
+/**
+ * Небо страницы темнеет непрерывно отдельным слоем (только перекраска), а токены на <html>
+ * идут ступенями: каждая их смена пересчитывает стили всей страницы.
+ * На нуле палитра снимается — дальше снова правит мир главы.
+ */
 function applyPalette(html: HTMLElement, t: number): void {
+  const sky = document.querySelector<HTMLElement>('[data-world-sky]');
+  const header = document.querySelector<HTMLElement>('.site-header');
   if (t <= 0.001) {
+    step = '';
     for (const p of PROPS) html.style.removeProperty(p);
+    if (sky) sky.style.visibility = '';
+    if (header) header.style.background = header.style.transition = '';
     return;
   }
+  if (sky) {
+    sky.style.visibility = 'visible';
+    sky.style.backgroundColor = mixBg(t);
+  }
+  // шапка идёт вровень с небом, а не ступенями
+  if (header) {
+    header.style.transition = 'none';
+    header.style.background = mixBg(t);
+  }
+  // текст перескакивает ровно по небу, а не по округлённой ступени — иначе просядет контраст
   const day = t < FLIP;
-  const k = day ? t / FLIP : (t - FLIP) / (1 - FLIP);
-  html.style.setProperty('--bg', mixBg(t));
-  html.style.setProperty('--bg-raised', mixRaised(t));
+  const n = Math.round(t * STEPS);
+  const next = `${n}${day ? 'd' : 'n'}`;
+  if (next === step) return;
+  step = next;
+  const q = n / STEPS;
+  const k = day ? q / FLIP : (q - FLIP) / (1 - FLIP);
+  html.style.setProperty('--bg', mixBg(q));
+  html.style.setProperty('--bg-raised', mixRaised(q));
   html.style.setProperty('--fg', day ? '#14121c' : mixLightText(k));
   html.style.setProperty('--accent', day ? mixDarkAccent(k) : mixLightAccent(k));
 }

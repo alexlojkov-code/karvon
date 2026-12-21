@@ -1,27 +1,5 @@
 @layer tokens, base, layout, components, utilities;
 
-/* Цветовые токены как типизированные свойства — чтобы смена мира плавно переливалась */
-@property --bg {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #eee6d5;
-}
-@property --bg-raised {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #e3d8c2;
-}
-@property --fg {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #14121c;
-}
-@property --accent {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #7a5612;
-}
-
 @layer tokens {
   :root {
     /* Палитра «Хроника» (ADR 0001): ночной лазурит, пепел, золото */
@@ -77,7 +55,8 @@
   }
 
   /* Два мира лонгрида (ADR 0004): бумага днём и ночной лазурит.
-     Без JS каждая глава красит себя сама; с JS мир переключается на <html>, и фон переливается. */
+     Без JS каждая глава красит себя сама; с JS мир переключается на <html> разом, а фон переливается отдельным слоем .world-bg:
+     анимация самих токенов пересчитывала бы стили всей страницы каждый кадр. */
   :root,
   [data-world='paper'] {
     --bg: var(--c-paper);
@@ -110,14 +89,5 @@
     --accent: inherit;
     --glaze: inherit;
     color-scheme: inherit;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not(.motion-off) {
-      transition:
-        --bg 0.9s var(--ease-out),
-        --bg-raised 0.9s var(--ease-out),
-        --fg 0.9s var(--ease-out),
-        --accent 0.9s var(--ease-out);
-    }
   }
 }

@@ -61,9 +61,9 @@ const home = localizedPath(lang, '/', import.meta.env.BASE_URL);
     gap: var(--space-s);
     padding: 0 var(--gutter);
     padding-top: env(safe-area-inset-top);
-    background: color-mix(in oklab, var(--bg) 82%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    /* без backdrop-filter: размытие пересчитывалось бы на каждом кадре прокрутки */
+    background: color-mix(in oklab, var(--bg) 95%, transparent);
+    transition: background-color 0.4s var(--ease-out);
     font-size: var(--fs-small);
   }
   .logo {
