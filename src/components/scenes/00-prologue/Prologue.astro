@@ -133,6 +133,9 @@ const CORE = 'M0.39 0.16L0.16 0.39L-0.16 0.39L-0.39 0.16L-0.39 -0.16L-0.16 -0.39
     font-size: var(--fs-small);
     line-height: 1.45;
     max-width: none;
+    /* узор не заходит на подпись: под ней бумага с мягким краем */
+    background: var(--bg);
+    box-shadow: 0 0 0.75rem 0.5rem var(--bg);
   }
   .frame--tl {
     left: 0;

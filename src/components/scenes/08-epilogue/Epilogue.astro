@@ -85,6 +85,12 @@ const orn = generateGirih({
     text-transform: uppercase;
     max-width: none;
   }
+  /* Песок летит с запада через колонку текста: под ней он почти гаснет */
+  @media (min-width: 900px) {
+    .sand {
+      mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.12) 48%, #000 62%);
+    }
+  }
   @media (max-width: 899px) {
     .inner {
       max-width: none;

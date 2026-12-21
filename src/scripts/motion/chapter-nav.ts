@@ -32,6 +32,7 @@ export function initChapterNav(lenis: Lenis | null): () => void {
         trigger: main,
         start: 'top top',
         end: 'bottom bottom',
+        refreshPriority: -1,
         onUpdate: (self) => {
           bar.style.transform = `scaleX(${self.progress.toFixed(4)})`;
         },
@@ -46,6 +47,7 @@ export function initChapterNav(lenis: Lenis | null): () => void {
         trigger: section,
         start: 'top 50%',
         end: 'bottom 50%',
+        refreshPriority: -1, // после pin'ов: закреплённая сцена удлиняет свою главу
         onToggle: (self) => {
           if (self.isActive) setCurrent(id);
         },

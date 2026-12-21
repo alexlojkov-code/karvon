@@ -2,17 +2,21 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Scene } from '../../../scripts/motion/types';
 import { BREAKPOINTS } from '../../../scripts/motion/types';
+import { WORLD_LINE } from '../../../scripts/motion/world';
 
 const START = 1417; // ulugbek-madrasa
 const END = 1660; // tilya-kori
 const PHASE1 = 0.6; // доля таймлайна на постройку ансамбля
 
-// Токены страницы: дневная бумага → глубокая ночь. Цвет текста перескакивает,
-// когда фон темнеет до середины — так контраст не проседает ниже 4,5:1.
-const DAY = { bg: '#eee6d5', raised: '#e3d8c2', accent: '#7a5612' };
-const NIGHT = { bg: '#060917', raised: '#0d1233', accent: '#e2b44a' };
+// Токены страницы: день → закат → сумерки → ночь. Через закат, а не напрямую: прямая смесь
+// бумаги и лазурита серая. Текст перескакивает с чернил на светлый, когда фон темнеет до середины.
+const mixBg = gsap.utils.interpolate(['#eee6d5', '#dc9a62', '#4a2440', '#060917']);
+const mixRaised = gsap.utils.interpolate(['#e3d8c2', '#cf8a55', '#5a2e4a', '#0d1233']);
+const mixDarkAccent = gsap.utils.interpolate('#7a5612', '#2e1c06');
+const mixLightText = gsap.utils.interpolate('#fff8ea', '#ddd7c9');
+const mixLightAccent = gsap.utils.interpolate('#ffe3a8', '#e2b44a');
+const FLIP = 0.5;
 const PROPS = ['--bg', '--bg-raised', '--fg', '--accent'] as const;
-const mixPalette = gsap.utils.interpolate(DAY, NIGHT);
 
 /** Пишет палитру на <html>; на нуле убирает её — дальше снова правит мир главы */
 function applyPalette(html: HTMLElement, t: number): void {
@@ -20,11 +24,12 @@ function applyPalette(html: HTMLElement, t: number): void {
     for (const p of PROPS) html.style.removeProperty(p);
     return;
   }
-  const c = mixPalette(t);
-  html.style.setProperty('--bg', c.bg);
-  html.style.setProperty('--bg-raised', c.raised);
-  html.style.setProperty('--accent', c.accent);
-  html.style.setProperty('--fg', t < 0.55 ? '#14121c' : '#ddd7c9');
+  const day = t < FLIP;
+  const k = day ? t / FLIP : (t - FLIP) / (1 - FLIP);
+  html.style.setProperty('--bg', mixBg(t));
+  html.style.setProperty('--bg-raised', mixRaised(t));
+  html.style.setProperty('--fg', day ? '#14121c' : mixLightText(k));
+  html.style.setProperty('--accent', day ? mixDarkAccent(k) : mixLightAccent(k));
 }
 
 const yearToTime = (y: number) => ((y - START) / (END - START)) * PHASE1;
@@ -45,6 +50,9 @@ export const registan: Scene = {
         scrollTrigger: { trigger: stage, start: 'top top', end: '+=300%', pin: true, scrub: 1 },
       });
 
+      // Дневное небо стоит с самого начала: год читается на нём, а не на бумаге
+      gsap.set(root.querySelector('[data-sky-day]'), { opacity: 1 });
+
       // Фаза 1: счётчик лет и здания в порядке постройки
       const year = { v: START };
       tl.fromTo(
@@ -60,7 +68,6 @@ export const registan: Scene = {
         },
         0,
       );
-      tl.fromTo(root.querySelector('[data-sky-day]'), { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0);
       for (const b of root.querySelectorAll<HTMLElement>('[data-bld]')) {
         const from = Number(b.dataset.from);
         const to = Number(b.dataset.to);
@@ -119,7 +126,7 @@ export const registan: Scene = {
     const html = document.documentElement;
     const st = ScrollTrigger.create({
       trigger: root,
-      start: 'top 50%',
+      start: `top ${WORLD_LINE}`,
       end: 'max',
       onToggle: (self) => applyPalette(html, self.isActive ? 1 : 0),
     });

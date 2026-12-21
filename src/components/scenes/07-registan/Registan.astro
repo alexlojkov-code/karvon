@@ -132,22 +132,30 @@ const stars = generateStars(420, 1660).map((s) => ({
     left: 50%;
     translate: -50% 0;
     font: 800 clamp(3.5rem, 8vw, 8rem) / 1 var(--font-display);
-    color: var(--accent);
+    /* год стоит на небе, а не на странице: цвет не зависит от мира */
+    color: var(--c-sand);
     max-width: none;
-    text-shadow: 0 2px 24px color-mix(in oklab, var(--bg) 70%, transparent);
+    text-shadow: 0 2px 24px color-mix(in oklab, var(--c-night) 55%, transparent);
   }
   .row {
     display: grid;
     grid-template-columns: 1fr 1.36fr 1fr;
-    align-items: end;
-    gap: clamp(0.5rem, 3vw, 3rem);
+    grid-template-rows: auto auto;
+    column-gap: clamp(0.5rem, 3vw, 3rem);
+    row-gap: 0.5rem;
   }
+  /* Общие строки на все три здания: одна линия земли и подписи одной высоты */
   .bld {
     display: grid;
-    gap: 0.5rem;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+  .rise {
+    align-self: end;
   }
   .cap {
     display: grid;
+    align-content: start;
     justify-items: center;
     text-align: center;
     gap: 0.1rem;
@@ -165,7 +173,8 @@ const stars = generateStars(420, 1660).map((s) => ({
   .cap-src {
     font-size: var(--fs-micro);
     color: var(--muted);
-    padding: 0.3rem 0.4rem;
+    padding: 0.3rem 0;
+    white-space: nowrap;
   }
   .registan[data-motion='pin'] .stage {
     min-height: 100svh;
@@ -188,7 +197,7 @@ const stars = generateStars(420, 1660).map((s) => ({
     }
     .row {
       grid-template-columns: 1fr 1.25fr 1fr;
-      gap: 0.35rem;
+      column-gap: 0.35rem;
     }
     .cap {
       padding: 0.3rem 0.2rem;
